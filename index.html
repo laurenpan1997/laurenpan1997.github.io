@@ -10,326 +10,454 @@
     />
     <link rel="stylesheet" href="./styles.css" />
   </head>
-  <body>
-    <div class="scroll-progress" aria-hidden="true"><i></i></div>
-
-    <!-- 常驻右侧线性章节目录轨道（随滚动推进高亮，明暗自动反色） -->
-    <aside id="chapter-rail" class="chapter-rail" aria-label="线性章节目录">
-      <i id="rail-fill" class="rail-fill" aria-hidden="true"></i>
-      <a class="rail-item is-active" href="#home" data-rail="home"><span>00 · 封面与简介</span><b class="rail-dot mono">00</b></a>
-      <a class="rail-item" href="#battles" data-rail="battles"><span>01 · 专题研究与图谱</span><b class="rail-dot mono">01</b></a>
-      <a class="rail-item" href="#infinite" data-rail="infinite"><span>02 · 工作习惯与复盘</span><b class="rail-dot mono">02</b></a>
-      <a class="rail-item" href="#engineering" data-rail="engineering"><span>03 · GitHub 与流水线</span><b class="rail-dot mono">03</b></a>
-      <a class="rail-item" href="#atlas" data-rail="atlas"><span>04 · 135 幅图解画廊</span><b class="rail-dot mono">04</b></a>
-      <a class="rail-item" href="#live-apps" data-rail="apps"><span>05 · 四套在线体验</span><b class="rail-dot mono">05</b></a>
-    </aside>
-
-    <!-- 居中对齐顶部导航栏 -->
-    <nav class="site-nav" aria-label="章节导航">
-      <div class="nav-inner">
-        <a class="brand" href="#home">
-          <span>LAUREN PAN · 潘雅欣</span>
-        </a>
-
-        <div class="nav-links">
-          <a href="#battles" data-nav="battles"><span data-zh>01 专题研究</span><span data-en>01 RESEARCH</span></a>
-          <a href="#infinite" data-nav="infinite"><span data-zh>02 工作与复盘</span><span data-en>02 APPROACH</span></a>
-          <a href="#engineering" data-nav="engineering"><span data-zh>03 做过的工具</span><span data-en>03 GITHUB</span></a>
-          <a href="#atlas" data-nav="atlas"><span data-zh>04 135幅图解</span><span data-en>04 135-ATLAS</span></a>
-          <a href="#live-apps" data-nav="apps"><span data-zh>05 在线体验</span><span data-en>05 LIVE DEMOS</span></a>
-        </div>
-
-        <div class="nav-right">
-          <button id="lang-btn" class="pill-outline mono" type="button">EN</button>
-          <button id="index-open-btn" class="pill-outline mono" type="button" aria-expanded="false">INDEX</button>
+  <body data-view="desk">
+    <!-- =========================================================
+         PERSISTENT MINIMAL CORNER HUD (RAUNO FREIBERG STYLE)
+         Zero clunky top bar on the 3D desk; crisp corner telemetry
+         ========================================================= -->
+    <header class="corner-hud" id="corner-hud">
+      <div class="hud-tl">
+        <span class="hud-clock mono"><i class="live-dot"></i><span id="live-clock">--:--:--</span> · BEIJING</span>
+        <div class="mode-pill" role="group" aria-label="浏览模式切换">
+          <button class="mode-btn is-on" type="button" data-view-mode="desk">3D 工作台</button>
+          <button class="mode-btn" type="button" data-view-mode="essay">通读专栏</button>
         </div>
       </div>
-    </nav>
 
-    <main>
-      <!-- =========================================================
-           00. 居中对称开场封面 + 动态几何雕塑视频 + 四栏对称核心指标
-           ========================================================= -->
-      <section id="home" class="cover" data-group="home">
-        <div class="cover-inner">
-          <div class="cover-badge">
-            <span data-zh>AI 商业化与战略 · 年度 AI 应用先锋奖（获奖比例 &lt;0.2%）</span>
-            <span data-en>AI COMMERCIALISATION &amp; STRATEGY · ANNUAL AI PIONEER AWARD (&lt;0.2%)</span>
+      <div id="scroll-ruler" class="scroll-ruler" aria-hidden="true"></div>
+
+      <div class="hud-tr">
+        <button class="hud-brand" type="button" data-open-studio="about">
+          <i class="brand-tri" aria-hidden="true"></i>
+          <span class="mono">LAUREN PAN · 潘雅欣</span>
+        </button>
+        <button id="lang-btn" class="hud-chip mono" type="button">EN</button>
+        <button id="cmd-open-btn" class="hud-chip mono" type="button" aria-expanded="false">⌘K</button>
+      </div>
+    </header>
+
+    <div class="hud-bl mono" id="hud-bl">
+      <span id="live-vp">1440×900</span>
+      <span class="hud-sep">·</span>
+      <span id="pan-coords">DRAG DESK TO EXPLORE</span>
+    </div>
+
+    <div class="hud-br mono" id="hud-br">
+      <button id="reset-desk-btn" class="hud-reset" type="button">↺ 重置视角</button>
+      <span class="hud-sign">AI STRATEGY &amp; TOOLS · 2026</span>
+    </div>
+
+    <!-- =========================================================
+         LAYER 1: TRUE 3D ISOMETRIC ARCHITECTURAL DRAFTING TABLE
+         Drag to pan with spring physics · Click floor for ripple ·
+         Click any 3D elevated artifact to morph into its Studio
+         ========================================================= -->
+    <section id="desk-world" class="desk-world" aria-label="交互式 3D 空间工作台">
+      <div class="desk-camera" id="desk-camera">
+        <div class="iso-plane" id="iso-plane">
+          <!-- Architectural + crosshair floor extends far beyond viewport for seamless panning -->
+          <div class="iso-grid-floor" aria-hidden="true"></div>
+          <div class="iso-ripple-layer" id="iso-ripple-layer" aria-hidden="true"></div>
+
+          <!-- Centerpiece: Monumental Staggered Isometric Typography (Tribute to Rauno) -->
+          <div class="iso-hero-type" aria-hidden="true">
+            <div class="iso-word-row row-top">
+              <span>L</span><span>A</span><i class="iso-accent-sq"></i><span>U</span>
+            </div>
+            <div class="iso-word-row row-bot">
+              <span>R</span><span>E</span><span>N</span>
+            </div>
+            <div class="iso-floor-sub mono">
+              <span>潘雅欣 · AI 商业化 · 行业研究 · 自研工具</span>
+              <small>CLICK ANY ARTIFACT · DRAG TO PAN · PRESS ⌘K</small>
+            </div>
           </div>
 
-          <h1 data-zh>看行业、聊团队，<br />也自己写工具。</h1>
-          <h1 data-en>Research, Early Teams,<br />and Tools I Build.</h1>
+          <!-- 6 ELEVATED PHYSICAL 3D ARTIFACTS FLOATING ABOVE THE ISOMETRIC PLANE -->
 
-          <p class="lead" data-zh>
-            我是潘雅欣（Lauren），现在在一家 AI 云厂商做战略和创新业务，带着小团队看几个重点行业。本科在武大读心理学和会计，硕士在华威读行为经济学。工作这五年，从集团组织、工业矿山、海外云市场一路看到现在的 AI 创业生态。平时大部分时间在做行业研究、聊早期团队，也会顺手把工作里常用的信息库、看板和小工具自己写出来。
-          </p>
-          <p class="lead" data-en>
-            I'm Lauren (Yaxin) Pan. I lead strategy and AI innovation support at an AI cloud provider across several industries. Trained in psychology and accounting at Wuhan University and behavioural economics at Warwick, I've spent five years moving from org strategy and mining to overseas cloud and early AI startups—researching markets, meeting founders, and coding the databases and tools our team uses every day.
-          </p>
+          <!-- Artifact 00 (Top-Left): Architectural Spec Press Pass · About & Bio -->
+          <article class="iso-artifact art-about" data-open-studio="about" tabindex="0" role="button" aria-label="打开个人简介与人话黑话切换">
+            <div class="art-body art-paper-slab">
+              <div class="art-top-row">
+                <span class="mono art-idx">00 · PROFILE</span>
+                <span class="art-live-pill mono">人话 / 黑话</span>
+              </div>
+              <h3>看行业、聊团队，<br />也自己写工具。</h3>
+              <div class="art-mini-stats mono">
+                <div><b>3×</b><small>五年晋升</small></div>
+                <div><b>千万+</b><small>ARR 客户</small></div>
+                <div><b>8,900+</b><small>情报公司</small></div>
+              </div>
+              <div class="art-foot mono">
+                <span>AI 应用先锋奖 &lt;0.2%</span>
+                <em>打开简介 ↗</em>
+              </div>
+            </div>
+          </article>
 
-          <div class="cover-video-stage">
-            <div class="cover-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <video
-              class="cover-video"
-              src="./assets/video/cover_infinite.mp4"
-              autoplay
-              muted
-              loop
-              playsinline
-              preload="metadata"
-              aria-label="无限游戏动态几何雕塑"
-            ></video>
+          <!-- Artifact 01 (Top-Center): Matte Charcoal Lupi Dial Slab · 6 Research Theses -->
+          <article class="iso-artifact art-research" data-open-studio="battles" tabindex="0" role="button" aria-label="打开六篇一线研究与 Lupi 图谱">
+            <div class="art-body art-dark-slab">
+              <div class="art-top-row">
+                <span class="mono art-idx">01 · SCROLLYTELLING</span>
+                <span class="art-dot-orange"></span>
+              </div>
+              <div class="art-dial-wrap">
+                <svg viewBox="0 0 110 74" aria-hidden="true">
+                  <circle cx="55" cy="37" r="26" fill="none" stroke="#31302b" stroke-width="5" stroke-dasharray="2.1 2.4" />
+                  <circle cx="55" cy="37" r="26" fill="none" stroke="#f5572f" stroke-width="5.2" stroke-dasharray="65 164" transform="rotate(-90 55 37)" />
+                  <text x="55" y="39" text-anchor="middle" fill="#f0efeb" font-size="11.5" font-weight="800" class="mono">39.6%</text>
+                  <text x="55" y="50" text-anchor="middle" fill="#8f8e88" font-size="6.5" class="mono">2,047 TENDERS</text>
+                </svg>
+                <div class="art-dial-copy">
+                  <h3>6 篇一线专题研究</h3>
+                  <p>训练数据万倍价差 · 2,047 Agent 招标 · RSI 23 路径粒子实测</p>
+                </div>
+              </div>
+              <div class="art-foot mono">
+                <span>LUPI EDITORIAL + LIVE SIM</span>
+                <em>进入专栏 ↗</em>
+              </div>
+            </div>
+          </article>
+
+          <!-- Artifact 02 (Top-Right): Real Tactile 3-7-9 Mechanical Keycap Pad -->
+          <article class="iso-artifact art-mind" data-open-studio="infinite" tabindex="0" role="button" aria-label="打开工作习惯与 3-7-9 验真机">
+            <div class="art-body art-paper-slab">
+              <div class="art-top-row">
+                <span class="mono art-idx">02 · 3-7-9 CONTROL LAB</span>
+                <span class="mono art-led" id="desk-379-led">试按下方按键</span>
+              </div>
+              <div class="desk-keycaps" id="desk-keycaps">
+                <button type="button" class="d-key mono" data-desk-key="3">3</button>
+                <button type="button" class="d-key mono is-hit" data-desk-key="7">7</button>
+                <button type="button" class="d-key mono" data-desk-key="9">9</button>
+              </div>
+              <div class="art-foot mono">
+                <span>心理 · 会计 · 写代码</span>
+                <em>完整实验 ↗</em>
+              </div>
+            </div>
+          </article>
+
+          <!-- Artifact 03 (Bottom-Left): Matte Charcoal Terminal Screen · GitHub 3 Repos -->
+          <article class="iso-artifact art-code" data-open-studio="engineering" tabindex="0" role="button" aria-label="打开 GitHub 三个仓库与数据流水线">
+            <div class="art-body art-dark-slab">
+              <div class="art-win-bar">
+                <i></i><i></i><i></i>
+                <span class="mono">customer-intelligence-hub · v904</span>
+              </div>
+              <div class="art-term-lines mono">
+                <div><b style="color:#f5572f">$</b> sqlite_gate --verify 7-rules</div>
+                <div class="t-ok">✓ 8,906 entities · 21,000 aliases aligned</div>
+                <div class="t-dim">✓ 3 GitHub repos · 49 PG migrations · RLS</div>
+              </div>
+              <div class="art-rungs">
+                <b style="background:#f5572f"></b><b style="background:#f5572f"></b><b style="background:#f0efeb"></b><b style="background:#f0efeb"></b><b style="background:#9e9c94"></b><b style="background:#5c5b55"></b><b style="background:#3a3934"></b>
+              </div>
+              <div class="art-foot mono">
+                <span>03 · GITHUB &amp; PIPELINE</span>
+                <em>查看系统 ↗</em>
+              </div>
+            </div>
+          </article>
+
+          <!-- Artifact 04 (Bottom-Right): Open Physical Robotics Artbook · 135 Plates + X-Ray Loupe -->
+          <article class="iso-artifact art-atlas" data-open-studio="atlas" tabindex="0" role="button" aria-label="打开具身智能 135 幅图解与 X-Ray 透视镜">
+            <div class="art-body art-book-slab">
+              <div class="book-left">
+                <span class="mono art-idx">04 · 135 PLATES</span>
+                <h3>具身智能<br />机械原理图册</h3>
+                <p>用光学 X-Ray 透视镜扫过原图，拆穿发布会演示滤镜。</p>
+                <span class="mono book-tag">X-RAY LOUPE READY</span>
+              </div>
+              <div class="book-spine" aria-hidden="true"></div>
+              <div class="book-right">
+                <img src="./assets/embodied-017.jpg" alt="图 017 谐波减速器柔轮原理" loading="eager" />
+                <span class="mono">PLATE 017 / 135</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Artifact 05 (Mid-Right): Floating Live App Workbench Deck -->
+          <article class="iso-artifact art-apps" data-open-studio="apps" tabindex="0" role="button" aria-label="打开四套在线交互体验系统">
+            <div class="art-body art-paper-slab">
+              <div class="art-top-row">
+                <span class="mono art-idx">05 · LIVE WORKBENCH</span>
+                <span class="art-dot-orange"></span>
+              </div>
+              <h3>4 套可玩在线系统</h3>
+              <ul class="art-app-list mono">
+                <li><span>01</span>AI GROWTH OS 选客与图谱</li>
+                <li><span>02</span>CompIntel 多云与行级权限</li>
+                <li><span>03</span>95 组案例自然写作审校台</li>
+                <li><span>04</span>《灶神 1.0》与「缓一下」</li>
+              </ul>
+              <div class="art-foot mono">
+                <span>LIVE INTERACTIVE DEMOS</span>
+                <em>直接上手 ↗</em>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Subtle floating intro strip on mobile/narrow viewports -->
+      <div class="mobile-desk-hint mono">
+        点击任意卡片进入交互工作台，或右上角切「通读专栏」
+      </div>
+    </section>
+
+    <!-- =========================================================
+         LAYER 2: FULL-CRAFT INTERACTIVE STUDIO SHEETS
+         In Desk mode: active Studio opens as a smooth full-viewport sheet.
+         In Essay mode: all 6 Studios flow cleanly top-to-bottom.
+         ========================================================= -->
+    <main id="studio-layer" class="studio-layer" aria-live="polite">
+      <!-- Studio Top Bar (Visible when a Studio Sheet is open in Desk Mode) -->
+      <div class="studio-chrome" id="studio-chrome">
+        <button class="chrome-back mono" id="studio-back-btn" type="button">← 返回 3D 桌面 <kbd>ESC</kbd></button>
+        <div class="chrome-title mono" id="studio-chrome-title">01 / SCROLLYTELLING · FRONTIER AI RESEARCH</div>
+        <div class="chrome-nav">
+          <button class="chrome-step mono" id="studio-prev-btn" type="button">← 上一章</button>
+          <button class="chrome-step mono" id="studio-next-btn" type="button">下一章 →</button>
+        </div>
+      </div>
+
+      <!-- -------------------------------------------------------
+           STUDIO 00: ABOUT, HUMAN/JARGON TRANSLATOR & METRICS
+           ------------------------------------------------------- -->
+      <section id="about" class="studio-panel" data-studio="about" data-group="about">
+        <div class="studio-container">
+          <header class="sec-header">
+            <span class="overline mono">00 / PROFILE · AI COMMERCIALISATION &amp; BUILDER</span>
+            <h1 class="about-h1" data-zh>看行业、聊团队，<br />也自己写工具。</h1>
+            <h1 class="about-h1" data-en>Research, Early Teams,<br />and Tools I Build.</h1>
+            <div class="cover-badge">
+              <span data-zh>AI 商业化与战略 · 年度 AI 应用先锋奖（获奖比例 &lt;0.2%）</span>
+              <span data-en>AI COMMERCIALISATION &amp; STRATEGY · ANNUAL AI PIONEER AWARD (&lt;0.2%)</span>
+            </div>
+          </header>
+
+          <div class="about-voice-card">
+            <div class="cover-voice-row" data-zh>
+              <span class="mono voice-kicker">VOICE TRANSLATOR · 点右边看看大厂黑话版</span>
+              <div class="voice-switch" role="group" aria-label="简介语气切换彩蛋">
+                <button class="voice-btn is-on" type="button" data-voice="human">说人话（默认）</button>
+                <button class="voice-btn" type="button" data-voice="jargon">翻译成大厂黑话</button>
+              </div>
+            </div>
+
+            <p id="cover-lead-zh" class="lead" data-zh>
+              我是潘雅欣（Lauren），现在在一家 AI 云厂商做战略和创新业务，带着小团队看几个重点行业。本科在武大读心理学和会计，硕士在华威读行为经济学。工作这五年，从集团组织、工业矿山、海外云市场一路看到现在的 AI 创业生态。平时大部分时间在做行业研究、聊早期团队，也会顺手把工作里常用的信息库、看板和小工具自己写出来。
+            </p>
+            <p id="cover-voice-note" class="voice-note" data-zh aria-live="polite"></p>
+            <p class="lead" data-en>
+              I'm Lauren (Yaxin) Pan. I lead strategy and AI innovation support at an AI cloud provider across several industries. Trained in psychology and accounting at Wuhan University and behavioural economics at Warwick, I've spent five years moving from org strategy and mining to overseas cloud and early AI startups—researching markets, meeting founders, and coding the databases and tools our team uses every day.
+            </p>
           </div>
 
+          <!-- Zero-Wrap Single-Line 4-Metric Architectural Ledger -->
           <div class="cover-metrics">
             <div class="c-stat">
               <strong data-zh>五年三次晋升</strong>
               <strong data-en>3× Promoted</strong>
               <span data-zh>连续四年绩效优异</span>
-              <span data-en>4× Consecutive Top Ratings</span>
+              <span data-en>4× Top Ratings</span>
             </div>
             <div class="c-stat">
               <strong>千万级 ARR</strong>
               <span data-zh>早期发掘并签下多家创企</span>
-              <span data-en>Multiple 8-fig ARR startups</span>
+              <span data-en>Multiple 8-fig ARR deals</span>
             </div>
             <div class="c-stat">
               <strong>10+ 套工具</strong>
               <span data-zh>3 个 GitHub 仓库与行业应用</span>
-              <span data-en>3 GitHub repos + vertical apps</span>
+              <span data-en>3 GitHub repos + apps</span>
             </div>
             <div class="c-stat">
-              <strong>8,900+ 家公司</strong>
+              <strong>8,900+ 公司</strong>
               <span data-zh>自建情报库 · 3.1 万条动态</span>
-              <span data-en>Unified hub &amp; 31k+ events</span>
+              <span data-en>Unified hub · 31k events</span>
             </div>
           </div>
-        </div>
-      </section>
 
-      <!-- 封面下方显性水平线性目录带 -->
-      <nav class="linear-toc-band" aria-label="全站线性导览目录">
-        <div class="container">
-          <div class="linear-toc">
-            <a class="ltoc-step" href="#battles">
-              <span class="ltoc-num mono">01</span>
-              <strong data-zh>专题研究</strong><strong data-en>Research</strong>
-              <small data-zh>六份数据图表与判断</small><small data-en>6 Theses + Charts</small>
-            </a>
-            <a class="ltoc-step" href="#infinite">
-              <span class="ltoc-num mono">02</span>
-              <strong data-zh>工作与复盘</strong><strong data-en>Approach</strong>
-              <small data-zh>跨学科方法与思考</small><small data-en>3-Axis Synthesis</small>
-            </a>
-            <a class="ltoc-step" href="#engineering">
-              <span class="ltoc-num mono">03</span>
-              <strong data-zh>做过的工具</strong><strong data-en>GitHub</strong>
-              <small data-zh>三大仓库与视频联动</small><small data-en>3 Repos + Video</small>
-            </a>
-            <a class="ltoc-step" href="#atlas">
-              <span class="ltoc-num mono">04</span>
-              <strong data-zh>135 幅图解</strong><strong data-en>135 Plates</strong>
-              <small data-zh>具身机械与查账笔记</small><small data-en>Robotics Manual</small>
-            </a>
-            <a class="ltoc-step" href="#live-apps">
-              <span class="ltoc-num mono">05</span>
-              <strong data-zh>在线体验</strong><strong data-en>Live Demos</strong>
-              <small data-zh>四套可交互系统窗口</small><small data-en>4 Embedded Apps</small>
-            </a>
-          </div>
-        </div>
-      </nav>
-
-      <!-- =========================================================
-           01. 居中对称：最近在看的问题与专题研究（公开行业机理，零内部机密）
-           ========================================================= -->
-      <section id="battles" class="section battles" data-group="battles">
-        <div class="container">
-          <div class="sec-header-wrap">
-            <div class="orbit-stamp" aria-hidden="true">
-              <svg viewBox="0 0 120 120">
-                <defs><path id="stampCircle" d="M 60,60 m -44,0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" /></defs>
-                <text><textPath href="#stampCircle">SIX RESEARCH THESES · 100+ REPORTS · </textPath></text>
-              </svg>
-              <b class="mono">01</b>
-            </div>
-            <header class="sec-header reveal">
-              <span class="overline">01 / FRONTIER AI RESEARCH &amp; NOTES</span>
-              <h2 class="sec-h2" data-zh>最近在看的问题与专题研究</h2>
-              <h2 class="sec-h2" data-en>Questions I've Been Digging Into</h2>
-              <p class="sec-lead" data-zh>
-                这几年陆续写过一百多份行业和前沿技术研究。下面挑了六个最近关注较深的方向，悬停或点击标签可同时切换右侧数据图表。
-              </p>
-              <p class="sec-lead" data-en>
-                Six research topics grounded in public filings, tender audits, and frontline conversations—hover or click any card to switch the live visual chart.
-              </p>
-            </header>
-          </div>
-
-          <div class="career-track-bar reveal">
+          <div class="career-track-bar">
             <div>
-              <small>2021 — 2023</small>
+              <small class="mono">2021 — 2023</small>
               <strong data-zh>科技集团组织与人才战略（200+ 位业务访谈）</strong>
               <strong data-en>Corporate Org &amp; Talent Strategy (200+ Interviews)</strong>
             </div>
             <div>
-              <small>2023 — 2025</small>
+              <small class="mono">2023 — 2025</small>
               <strong data-zh>工业矿山新业务、算力市场跟踪与海外测算</strong>
               <strong data-en>Industrial GTM, Compute Tracking &amp; Overseas Sizing</strong>
             </div>
             <div>
-              <small>2025 — 至今</small>
+              <small class="mono">2025 — 至今</small>
               <strong data-zh>战略与 AI 创新业务支持负责人（五年三次晋升）</strong>
               <strong data-en>Strategy &amp; AI Innovation Lead (3× Promoted)</strong>
             </div>
           </div>
 
-          <div class="battle-grid-tabs reveal">
-            <button class="battle-tab is-active" type="button" data-battle="b1">
-              <small class="mono">01 · 训练数据市场</small>
-              <span data-zh>训练数据为什么价差能拉到一万倍</span>
-              <span data-en>Why Training Data Spans 10,000x</span>
-            </button>
-            <button class="battle-tab" type="button" data-battle="b2">
-              <small class="mono">02 · 物理与科研数据</small>
-              <span data-zh>机器人和生命科学里，什么数据最稀缺</span>
-              <span data-en>Scarcity in Robotics &amp; Wet-Lab Data</span>
-            </button>
-            <button class="battle-tab" type="button" data-battle="b3">
-              <small class="mono">03 · 企业 Agent 落地</small>
-              <span data-zh>逐条看 2,047 个招标与企业复购条件</span>
-              <span data-en>2,047 Tenders &amp; Private Benchmarks</span>
-            </button>
-            <button class="battle-tab" type="button" data-battle="b4">
-              <small class="mono">04 · 模型财务与 Token</small>
-              <span data-zh>招股书里的算力成本与客户切流风险</span>
-              <span data-en>S-1 Compute Costs &amp; Gateway Churn</span>
-            </button>
-            <button class="battle-tab" type="button" data-battle="b5">
-              <small class="mono">05 · 具身硬件尽调</small>
-              <span data-zh>画 135 张机械图，也用查账看订单</span>
-              <span data-en>135 Mechanical Plates &amp; Order Audits</span>
-            </button>
-            <button class="battle-tab" type="button" data-battle="b6">
-              <small class="mono">06 · 早期团队与 RSI</small>
-              <span data-zh>提前聊高校课题组与 RSI 的实测边界</span>
-              <span data-en>Lab Teams Pre-RFP &amp; RSI Limits</span>
-            </button>
+          <!-- Interactive Generative Physics Constellation Canvas (Replaces White-Box Video!) -->
+          <div class="physics-banner">
+            <canvas id="about-physics-canvas" width="960" height="170" aria-label="交互式弹簧几何粒子画布"></canvas>
+            <div class="physics-hint mono">MOVE CURSOR TO BEND FIELD · CLICK TO PULSE · PURE TRANSPARENT CANVAS</div>
           </div>
 
-          <article id="battle-peek" class="battle-spotlight reveal" aria-live="polite"></article>
+          <div class="about-actions">
+            <a class="btn-solid mono" href="mailto:parispan97@163.com">parispan97@163.com ↗</a>
+            <button id="copy-email-btn" class="pill-outline" type="button">
+              <span data-zh>复制邮箱</span><span data-en>Copy Email</span>
+            </button>
+            <button class="pill-outline" type="button" data-open-studio="battles">去看 6 篇专题研究 →</button>
+          </div>
         </div>
       </section>
 
-      <!-- =========================================================
-           02. 居中对称：我的工作习惯，和这几年的复盘
-           ========================================================= -->
-      <section id="infinite" class="section infinite-sec" data-group="infinite">
-        <div class="container">
-          <header class="sec-header reveal">
-            <span class="overline">02 / HOW I THINK &amp; WORK</span>
+      <!-- -------------------------------------------------------
+           STUDIO 01: THE PUDDING SCROLLYTELLING + TACTILE DIAL SCRUBBER
+           + LIVE 23-PARTICLE RSI RACE + 2,047 TENDER BET SLIDER
+           ------------------------------------------------------- -->
+      <section id="battles" class="studio-panel battles" data-studio="battles" data-group="battles">
+        <div class="studio-container">
+          <div class="sec-header-wrap">
+            <div class="orbit-stamp" aria-hidden="true">
+              <svg viewBox="0 0 120 120">
+                <defs><path id="stampCircle" d="M 60,60 m -44,0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" /></defs>
+                <text><textPath href="#stampCircle">THE PUDDING SCROLLYTELLING · 6 THESES · </textPath></text>
+              </svg>
+              <b class="mono">01</b>
+            </div>
+            <header class="sec-header">
+              <span class="overline mono">01 / SCROLLYTELLING · FRONTIER AI RESEARCH</span>
+              <h2 class="sec-h2" data-zh>最近在看的问题与专题研究</h2>
+              <h2 class="sec-h2" data-en>Questions I've Been Digging Into</h2>
+              <p class="sec-lead" data-zh>
+                往下滚动左侧六篇一线笔记，或者直接左右拖拽右侧图卡顶部的刻度拨盘切换专题；第 03 篇可以押注猜占比，第 06 篇可以现场看 23 条粒子轨迹同时赛跑。
+              </p>
+              <p class="sec-lead" data-en>
+                Scroll through six frontline research notes on the left—or scrub the notched dial on top of the sticky Lupi stage on the right.
+              </p>
+            </header>
+          </div>
+
+          <div class="scrolly-shell" id="scrolly-shell">
+            <div class="scrolly-steps" id="scrolly-steps"></div>
+            <div class="scrolly-sticky">
+              <div class="scrolly-stage-frame" id="scrolly-stage" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- -------------------------------------------------------
+           STUDIO 02: HABITS LEDGER + ORBITAL SVG + 3-7-9 CONTROL LAB
+           ------------------------------------------------------- -->
+      <section id="infinite" class="studio-panel infinite-sec" data-studio="infinite" data-group="infinite">
+        <div class="studio-container">
+          <header class="sec-header">
+            <span class="overline mono">02 / HOW I THINK &amp; WORK</span>
             <h2 class="sec-h2" data-zh>我的工作习惯，和这几年的复盘</h2>
             <h2 class="sec-h2" data-en>How I Work &amp; What I've Learned About Myself</h2>
             <p class="sec-lead" data-zh>
-              点下面几张卡片，能看到心理学、会计学和写代码是怎么在我日常工作里串起来的，也有我自己这几年慢慢想通的几件事。
+              切换下面五条笔记，看心理学、会计学和写代码怎么在具体工作里串在一起；左边还可以切到「3-7-9 验真机」，亲自试试怎么拆穿两头堵的话。
             </p>
             <p class="sec-lead" data-en>
-              Click any card below to see how psychology, accounting, and coding tie together in my day-to-day work—plus a few honest personal reflections.
+              Switch across five honest habits to see how psychology, accounting, and coding pull together—or flip to the 3-7-9 control lab.
             </p>
           </header>
 
-          <div class="trait-five-bar reveal">
-            <button class="petal-card is-active" type="button" data-petal="fast">
+          <div class="habit-ledger" role="tablist" aria-label="五条工作习惯">
+            <button class="petal-card is-active" type="button" data-petal="fast" role="tab" aria-selected="true">
+              <small class="mono">01</small>
               <b data-zh>进入新领域快</b><b data-en>Fast Ramp</b>
               <span data-zh>五年陆续跨过六个方向</span><span data-en>6 Unfamiliar Domains</span>
-              <i data-zh>先弄懂原理 · 再问谁买单</i><i data-en>Mechanics + Payer First</i>
             </button>
-            <button class="petal-card" type="button" data-petal="truth">
+            <button class="petal-card" type="button" data-petal="truth" role="tab" aria-selected="false">
+              <small class="mono">02</small>
               <b data-zh>习惯找依据</b><b data-en>Ask for Proof</b>
-              <span data-zh>不太信两头堵的话</span><span data-en>Blind Control Tests</span>
-              <i data-zh>连算卦都换 3-7-9 试过</i><i data-en>3-7-9 Control Tests</i>
+              <span data-zh>连算卦都换 3-7-9 试过</span><span data-en>3-7-9 Control Tests</span>
             </button>
-            <button class="petal-card" type="button" data-petal="transfer">
+            <button class="petal-card" type="button" data-petal="transfer" role="tab" aria-selected="false">
+              <small class="mono">03</small>
               <b data-zh>旧经验换新用</b><b data-en>Cross-Domain</b>
               <span data-zh>心理、会计和写代码</span><span data-en>Psych · Audit · Code</span>
-              <i data-zh>顺手降阻力 · 查关联交易</i><i data-en>UX Friction · Order Audit</i>
             </button>
-            <button class="petal-card" type="button" data-petal="sixty">
+            <button class="petal-card" type="button" data-petal="sixty" role="tab" aria-selected="false">
+              <small class="mono">04</small>
               <b data-zh>不憋到十成</b><b data-en>Move Early</b>
-              <span data-zh>分清诚实和怕出错</span><span data-en>Honesty vs Overthinking</span>
-              <i data-zh>想清大方向就先出原型</i><i data-en>Prototype at 60–70%</i>
+              <span data-zh>分清诚实和怕出错</span><span data-en>Honesty vs Fear</span>
             </button>
-            <button class="petal-card" type="button" data-petal="reflect">
+            <button class="petal-card" type="button" data-petal="reflect" role="tab" aria-selected="false">
+              <small class="mono">05</small>
               <b data-zh>别事必躬亲</b><b data-en>Let Go</b>
               <span data-zh>把标准写成检查脚本</span><span data-en>Scripts &amp; Calm Pace</span>
-              <i data-zh>也在工作外留出松弛空间</i><i data-en>Automated Checks · Rest</i>
             </button>
           </div>
 
-          <div class="infinite-center-stage reveal">
-            <div class="tri-box" aria-label="心理学、会计学与写代码串在一起用">
-              <svg class="tri-layer tri-outer" viewBox="0 0 600 480" aria-hidden="true">
-                <polygon points="300,24 568,456 32,456"></polygon>
-              </svg>
-              <svg class="tri-layer tri-mid" viewBox="0 0 600 480" aria-hidden="true">
-                <polygon points="300,24 568,456 32,456"></polygon>
-              </svg>
-              <svg class="tri-layer tri-in" viewBox="0 0 600 480" aria-hidden="true">
-                <polygon points="300,24 568,456 32,456"></polygon>
-              </svg>
-              <button class="tri-vertex tv-top is-lit" type="button" data-vertex="transfer"><span data-zh>心理学 · 理解人的使用阻力</span><span data-en>Psychology · Friction</span></button>
-              <button class="tri-vertex tv-left" type="button" data-vertex="truth"><span data-zh>会计学 · 算清成本、毛利与回款</span><span data-en>Accounting · Margin</span></button>
-              <button class="tri-vertex tv-right" type="button" data-vertex="reflect"><span data-zh>写代码 · 自己搭库做小工具</span><span data-en>Coding · Databases &amp; UI</span></button>
-              <b class="tv-center" data-zh>串在一起用</b>
-              <b class="tv-center" data-en>TOGETHER</b>
+          <div class="editorial-spread">
+            <div class="mind-panel" id="mind-stage">
+              <div class="mind-bar">
+                <span class="mono mind-kicker">INTERACTIVE SPECIMEN</span>
+                <div class="mind-mode-tabs">
+                  <button class="mind-tab is-on" type="button" data-mind="orbit">三学科引力图</button>
+                  <button class="mind-tab" type="button" data-mind="test379">试玩：3-7-9 验真机</button>
+                </div>
+              </div>
+              <div id="mind-canvas" class="mind-canvas"></div>
             </div>
 
             <article id="reflection-readout" class="reflection-readout" aria-live="polite"></article>
           </div>
 
-          <div class="chain-rail reveal" aria-label="从观察到工具的四步路径">
-            <div class="chain-node">
-              <small class="mono">STEP 01</small>
-              <strong data-zh>发现具体问题</strong><strong data-en>Spot Friction</strong>
-              <span data-zh>一线访谈与日常卡点</span>
-            </div>
-            <div class="chain-node">
-              <small class="mono">STEP 02</small>
-              <strong data-zh>拆清底层原理</strong><strong data-en>Check Mechanics</strong>
-              <span data-zh>查财报、机械与实验日志</span>
-            </div>
-            <div class="chain-node">
-              <small class="mono">STEP 03</small>
-              <strong data-zh>写成清楚规则</strong><strong data-en>Write Rules</strong>
-              <span data-zh>评分标准与 7 道检查项</span>
-            </div>
-            <div class="chain-node">
-              <small class="mono">STEP 04</small>
-              <strong data-zh>做成顺手工具</strong><strong data-en>Ship Tools</strong>
-              <span data-zh>数据库、看板与小应用</span>
+          <div class="rhythm-track" id="rhythm-track" aria-label="从观察到工具的四步路径">
+            <div class="rhythm-line" aria-hidden="true"><i id="rhythm-fill"></i></div>
+            <div class="rhythm-grid">
+              <button class="rhythm-step" type="button" data-step="0">
+                <span class="r-node mono">01</span>
+                <strong data-zh>发现具体问题</strong><strong data-en>Spot Friction</strong>
+                <small data-zh>一线访谈与日常卡点</small>
+              </button>
+              <button class="rhythm-step" type="button" data-step="1">
+                <span class="r-node mono">02</span>
+                <strong data-zh>拆清底层原理</strong><strong data-en>Check Mechanics</strong>
+                <small data-zh>查财报、机械与实验日志</small>
+              </button>
+              <button class="rhythm-step" type="button" data-step="2">
+                <span class="r-node mono">03</span>
+                <strong data-zh>写成清楚规则</strong><strong data-en>Write Rules</strong>
+                <small data-zh>评分标准与 7 道检查项</small>
+              </button>
+              <button class="rhythm-step is-hero" type="button" data-step="3">
+                <span class="r-node mono">04</span>
+                <strong data-zh>做成顺手工具</strong><strong data-en>Ship Tools</strong>
+                <small data-zh>数据库、看板与小应用</small>
+              </button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- =========================================================
-           03. 居中对称深色章：GITHUB 3×2 全景矩阵 + 中央流水线视频框
-           ========================================================= -->
-      <section id="engineering" class="section on-ink" data-group="engineering">
-        <div class="container">
-          <header class="sec-header reveal">
-            <span class="overline">03 / GITHUB REPOSITORIES &amp; TOOLS BUILT</span>
+      <!-- -------------------------------------------------------
+           STUDIO 03: DARK SPOTLIGHT LEDGER + PIPELINE VIDEO SCRUBBER
+           ------------------------------------------------------- -->
+      <section id="engineering" class="studio-panel on-ink" data-studio="engineering" data-group="engineering">
+        <div class="studio-container">
+          <header class="sec-header">
+            <span class="overline mono">03 / GITHUB REPOSITORIES &amp; TOOLS BUILT</span>
             <h2 class="sec-h2" data-zh>GitHub 里的三个仓库，和日常在用的几套工具</h2>
             <h2 class="sec-h2" data-en>Three GitHub Repos &amp; Daily Internal Tools</h2>
             <p class="sec-lead" data-zh>
-              工作里经常要查几千家公司、核对不同版本的资料和权限，干脆自己动手把数据库和页面都搭了出来。下面列齐了 GitHub 三个私有仓库的核心模块，以及几套行业工具和桌面应用。
+              工作里经常要查几千家公司、核对不同版本的资料和权限，干脆自己动手把数据库和页面都搭了出来。
             </p>
             <p class="sec-lead" data-en>
-              All three private GitHub repositories (six core modules &amp; embedded Skills), alongside our team Work OS, vertical analysis apps, and macOS side projects.
+              All three private GitHub repositories (six core modules &amp; embedded Skills), alongside our team Work OS, vertical tools, and macOS side projects.
             </p>
           </header>
 
-          <div class="repo-strip reveal">
+          <div class="repo-strip">
             <article class="repo-col">
               <div>
                 <small class="mono">GitHub 01A · ai-innovation-leads / web</small>
@@ -397,9 +525,8 @@
             </article>
           </div>
 
-          <!-- 居中视频演示框 -->
-          <div class="video-center-block reveal">
-            <span class="overline">AUTOMATED PIPELINE · HUMAN CONFIRMATION GATE</span>
+          <div class="video-center-block">
+            <span class="overline mono">AUTOMATED PIPELINE · HUMAN CONFIRMATION GATE</span>
             <h3 data-zh>清洗和排序交给脚本，联系谁始终由人来定</h3>
             <h3 data-en>Scripts Handle Cleaning &amp; Scoring; Humans Own Outreach</h3>
 
@@ -434,187 +561,226 @@
         </div>
       </section>
 
-      <!-- =========================================================
-           04. 居中规整五栏：《具身智能 135 幅图解》画廊
-           ========================================================= -->
-      <section id="atlas" class="section atlas-sec" data-group="atlas">
-        <div class="container">
-          <header class="sec-header reveal">
-            <span class="overline">04 / 135-PLATE EMBODIED AI VISUAL MANUAL</span>
-            <h2 class="sec-h2" data-zh>具身智能 135 幅图解：先看懂机械，再看谁真买算力</h2>
-            <h2 class="sec-h2" data-en>135 Self-Authored Plates Decoding Robotics Hardware &amp; GPU Demand</h2>
+      <!-- -------------------------------------------------------
+           STUDIO 04: 135-PLATE INTERACTIVE OPTICAL X-RAY LOUPE WORKBENCH
+           Move cursor over the mechanical plate for a live 2.1x glass loupe!
+           ------------------------------------------------------- -->
+      <section id="atlas" class="studio-panel atlas-sec" data-studio="atlas" data-group="atlas">
+        <div class="studio-container">
+          <header class="sec-header">
+            <span class="overline mono">04 / 135-PLATE EMBODIED AI OPTICAL LOUPE</span>
+            <h2 class="sec-h2" data-zh>具身智能 135 幅图解：移动放大镜查原理，也查谁真买算力</h2>
+            <h2 class="sec-h2" data-en>135 Self-Authored Plates · Live Optical X-Ray Inspection</h2>
             <p class="sec-lead" data-zh>
-              点击任意一张图，可以放大对照看原图和文字笔记，包括谐波减速器怎么靠变形减速、受载温升控制，以及怎么核查供应链互采。
+              把鼠标移到下方高清机械原图上，2.1 倍光学透视镜会实时放大零件细节并标出算力评级；下方五张底片可随时切换。
             </p>
             <p class="sec-lead" data-en>
-              Click any plate below to open the split-view reader covering harmonic drives, loaded thermal limits, and reciprocal order audits.
+              Hover over the mechanical plate below for a live 2.1× optical inspection loupe revealing hardware constraints and cloud GPU priority.
             </p>
           </header>
 
-          <div class="atlas-five-grid reveal">
-            <button class="atlas-card" type="button" data-open-plate="p001">
-              <img src="./assets/embodied-001.jpg" alt="图 001 物理世界任务" loading="lazy" />
-              <div>
-                <small class="mono">PLATE 001 / 135</small>
-                <strong>物理世界怎样完成任务？</strong>
+          <div class="loupe-workbench">
+            <div class="loupe-stage-wrap">
+              <div class="loupe-stage" id="loupe-stage">
+                <img id="loupe-img" src="./assets/embodied-017.jpg" alt="图 017 谐波减速器原理" />
+                <div class="loupe-lens" id="loupe-lens" aria-hidden="true">
+                  <div class="loupe-cross-h"></div>
+                  <div class="loupe-cross-v"></div>
+                  <span class="loupe-badge mono" id="loupe-badge">2.1× X-RAY · 自动降权</span>
+                </div>
+                <div class="loupe-prompt mono">MOVE CURSOR TO INSPECT · 2.1× OPTICAL LOUPE</div>
               </div>
-              <em>点击放大查看 ↗</em>
-            </button>
+            </div>
 
-            <button class="atlas-card" type="button" data-open-plate="p017">
-              <img src="./assets/embodied-017.jpg" alt="图 017 谐波减速器原理" loading="lazy" />
-              <div>
-                <small class="mono">PLATE 017 / 135</small>
-                <strong>谐波减速器柔轮变形原理</strong>
+            <div class="loupe-notes" id="loupe-notes">
+              <div class="loupe-head-row">
+                <small id="lp-num" class="mono">第 017 幅 / 共 135 幅</small>
+                <span id="lp-tier" class="lp-tier mono">GPU 优先级：自动降权</span>
               </div>
-              <em>点击放大查看 ↗</em>
-            </button>
+              <h3 id="lp-title">谐波减速器：薄壁柔轮为什么靠变形工作？</h3>
 
-            <button class="atlas-card" type="button" data-open-plate="p035">
-              <img src="./assets/embodied-035.jpg" alt="图 035 空载与受载操作" loading="lazy" />
-              <div>
-                <small class="mono">PLATE 035 / 135</small>
-                <strong>空载演示与受载连续作业</strong>
+              <div class="atlas-lens-inline" role="group" aria-label="视角对比">
+                <button class="lens-btn is-on" type="button" data-lens="truth">机械与查账实判</button>
+                <button class="lens-btn" type="button" data-lens="hype">对比发布会滤镜</button>
               </div>
-              <em>点击放大查看 ↗</em>
-            </button>
 
-            <button class="atlas-card" type="button" data-open-plate="p073">
-              <img src="./assets/embodied-073.jpg" alt="图 073 世界模型物理预测" loading="lazy" />
-              <div>
-                <small class="mono">PLATE 073 / 135</small>
-                <strong>世界模型画质与物理预测</strong>
+              <div class="lp-block is-myth">
+                <strong>① 发布会里容易误会的地方</strong>
+                <p id="lp-myth"></p>
               </div>
-              <em>点击放大查看 ↗</em>
-            </button>
+              <div class="lp-block">
+                <strong>② 背后的机械原理与核查逻辑</strong>
+                <p id="lp-truth"></p>
+              </div>
+              <div class="lp-block is-biz">
+                <strong>③ 放回挑客户、卖算力上怎么看</strong>
+                <p id="lp-biz"></p>
+              </div>
 
-            <button class="atlas-card" type="button" data-open-plate="p113">
-              <img src="./assets/embodied-113.jpg" alt="图 113 供应链互采核查" loading="lazy" />
-              <div>
-                <small class="mono">PLATE 113 / 135</small>
-                <strong>大额订单互采与压货核查</strong>
+              <div class="lp-pager">
+                <button id="lp-prev" class="pill-outline" type="button">← 上一幅图解</button>
+                <button id="lp-next" class="pill-outline" type="button">下一幅图解 →</button>
               </div>
-              <em>点击放大查看 ↗</em>
+            </div>
+          </div>
+
+          <div class="atlas-strip" id="atlas-strip" role="tablist" aria-label="五幅代表图解切换">
+            <button class="atlas-thumb" type="button" data-plate="p001">
+              <img src="./assets/embodied-001.jpg" alt="图 001" loading="lazy" />
+              <small class="mono">001</small>
+              <strong>物理世界完成任务</strong>
+            </button>
+            <button class="atlas-thumb is-active" type="button" data-plate="p017">
+              <img src="./assets/embodied-017.jpg" alt="图 017" loading="lazy" />
+              <small class="mono">017</small>
+              <strong>谐波减速器柔轮</strong>
+            </button>
+            <button class="atlas-thumb" type="button" data-plate="p035">
+              <img src="./assets/embodied-035.jpg" alt="图 035" loading="lazy" />
+              <small class="mono">035</small>
+              <strong>空载与受载连续作业</strong>
+            </button>
+            <button class="atlas-thumb" type="button" data-plate="p073">
+              <img src="./assets/embodied-073.jpg" alt="图 073" loading="lazy" />
+              <small class="mono">073</small>
+              <strong>世界模型物理预测</strong>
+            </button>
+            <button class="atlas-thumb" type="button" data-plate="p113">
+              <img src="./assets/embodied-113.jpg" alt="图 113" loading="lazy" />
+              <small class="mono">113</small>
+              <strong>订单互采与压货核查</strong>
             </button>
           </div>
         </div>
       </section>
 
-      <!-- =========================================================
-           05. 居中大舞台：四套在线交互应用一键切换体验
-           ========================================================= -->
-      <section id="live-apps" class="section apps-sec" data-group="apps">
-        <div class="container">
-          <header class="sec-header reveal">
-            <span class="overline">05 / FOUR LIVE INTERACTIVE DEMOS</span>
+      <!-- -------------------------------------------------------
+           STUDIO 05: FOUR LIVE INTERACTIVE WORKBENCHES
+           ------------------------------------------------------- -->
+      <section id="live-apps" class="studio-panel apps-sec" data-studio="apps" data-group="apps">
+        <div class="studio-container">
+          <header class="sec-header">
+            <span class="overline mono">05 / FOUR LIVE INTERACTIVE DEMOS</span>
             <h2 class="sec-h2" data-zh>四套在线交互体验</h2>
             <h2 class="sec-h2" data-en>Four Live Interactive Workbenches</h2>
             <p class="sec-lead" data-zh>
-              点上面的标签可以切换不同工具，在窗口里直接筛选、调权重、切账号权限，或者点香计时。里面的数据都是脱敏合成的样本。
+              点下面标签直接上手筛选、拖权重、切权限，或者给《灶神 1.0》上香抽签、玩「缓一下」。所有样本均已脱敏合成。
             </p>
             <p class="sec-lead" data-en>
-              Switch between four standalone interactive tools directly inside the stage—all running on de-identified synthetic samples.
+              Switch between four live standalone interactive workbenches running on de-identified synthetic samples.
             </p>
           </header>
 
-          <div class="app-switcher-bar reveal">
-            <button class="app-tab-btn is-active" type="button" data-app="growth">
-              ① AI GROWTH OS 与关系图谱 (v904)
-            </button>
-            <button class="app-tab-btn" type="button" data-app="compintel">
-              ② CompIntel 重点客户与多云份额 (v406)
-            </button>
-            <button class="app-tab-btn" type="button" data-app="writing">
-              ③ 中文自然写作审校台 (95例)
-            </button>
-            <button class="app-tab-btn" type="button" data-app="zaoshen">
-              ④ 《灶神 1.0》与「缓一下」
-            </button>
+          <div class="app-switcher-bar">
+            <button class="app-tab-btn is-active" type="button" data-app="growth">① AI GROWTH OS 与关系图谱 (v904)</button>
+            <button class="app-tab-btn" type="button" data-app="compintel">② CompIntel 重点客户与多云份额 (v406)</button>
+            <button class="app-tab-btn" type="button" data-app="writing">③ 中文自然写作审校台 (95例)</button>
+            <button class="app-tab-btn" type="button" data-app="zaoshen">④ 《灶神 1.0》与「缓一下」</button>
           </div>
 
-          <p id="app-caption" class="app-caption-bar reveal">
+          <p id="app-caption" class="app-caption-bar">
             可以按赛道筛选、拖滑块重算排序，也可以点左侧切换到暖色羊皮纸关系图谱和赛道分布图。
           </p>
 
-          <div id="centered-demo-stage" class="centered-demo-stage reveal">
+          <div id="centered-demo-stage" class="centered-demo-stage is-active">
             <iframe id="live-app-iframe" src="./demos/growth-os/index.html" title="在线交互应用演示"></iframe>
-            <button id="demo-gate-btn" class="demo-gate" type="button">
-              <span>点击进入窗口体验 · CLICK TO INTERACT</span>
-              <small>激活窗口内的滚动与点击操作，按 ESC 退回页面滚动</small>
-            </button>
           </div>
 
-          <div class="demo-toolbar-bottom reveal">
-            <button id="unlock-demo-btn" class="btn-solid" type="button">进入窗口体验</button>
-            <a id="open-new-tab" class="pill-outline" style="padding:10px 20px;font-size:13.5px" href="./demos/growth-os/index.html" target="_blank" rel="noopener">
+          <div class="demo-toolbar-bottom">
+            <a id="open-new-tab" class="btn-solid" href="./demos/growth-os/index.html" target="_blank" rel="noopener">
               新窗口全屏打开 ↗
             </a>
           </div>
         </div>
       </section>
+
+      <!-- Essay Mode Footer -->
+      <footer class="site-footer">
+        <div class="studio-container">
+          <h3 data-zh>潘雅欣 Lauren Pan · 欢迎聊聊 AI 商业化、行业研究，或者你也在做的有意思的小工具</h3>
+          <h3 data-en>Yaxin (Lauren) Pan · Always happy to chat about AI markets, research &amp; tools</h3>
+          <p data-zh>北京 ｜ 页面里隐去了雇主、合作厂商和真实客户信息，交互演示运行于脱敏合成样本</p>
+          <p data-en>Beijing | Employer, vendor, and enterprise specifics are de-identified; interactive demos run on synthetic samples</p>
+          <div class="footer-btns">
+            <a class="btn-solid mono" href="mailto:parispan97@163.com">parispan97@163.com ↗</a>
+            <button class="pill-outline" type="button" data-view-mode="desk">返回 3D 空间工作台 ↑</button>
+          </div>
+        </div>
+      </footer>
     </main>
 
-    <!-- 居中页脚 -->
-    <footer class="site-footer">
-      <div class="container">
-        <h3 data-zh>潘雅欣 Lauren Pan · 欢迎聊聊 AI 商业化、行业研究，或者你也在做的有意思的小工具</h3>
-        <h3 data-en>Yaxin (Lauren) Pan · Always happy to chat about AI markets, research &amp; tools</h3>
-        <p data-zh>北京 ｜ 页面里隐去了雇主、合作厂商和真实客户信息，交互演示运行于脱敏合成样本</p>
-        <p data-en>Beijing | Employer, vendor, and enterprise specifics are de-identified; interactive demos run on synthetic samples</p>
-        <div class="footer-btns">
-          <a class="btn-solid mono" href="mailto:parispan97@163.com">parispan97@163.com ↗</a>
-          <button id="copy-email-btn" class="pill-outline" type="button" style="padding:10px 20px;font-size:14px">
-            <span data-zh>复制邮箱</span><span data-en>Copy Email</span>
-          </button>
-          <a class="pill-outline" style="padding:10px 20px;font-size:14px" href="#home">返回顶部 ↑</a>
+    <!-- =========================================================
+         LAYER 3: RAUNO FLOATING SPRING-MAGNIFICATION DOCK + ZAOSHEN
+         ========================================================= -->
+    <div class="dock-shell" id="dock-shell">
+      <div class="zs-popover" id="zs-popover" aria-hidden="true">
+        <div class="zs-pop-head">
+          <span class="mono">ZAOSHEN 1.0 · 工作日签</span>
+          <button id="zs-close" type="button" aria-label="关闭">✕</button>
+        </div>
+        <div class="zs-smoke" aria-hidden="true">
+          <svg viewBox="0 0 80 28">
+            <path d="M28,26 C24,18 33,12 28,2" />
+            <path d="M40,26 C45,17 36,11 41,2" />
+            <path d="M52,26 C48,18 56,12 51,2" />
+          </svg>
+        </div>
+        <div id="zs-tag" class="zs-tag mono">上上签 · 实证</div>
+        <p id="zs-quote" class="zs-quote">听到宏大叙事或没来由的数字，先问两句：谁在用？谁付钱？</p>
+        <div class="zs-pop-actions">
+          <button id="zs-draw" class="zs-btn-primary" type="button">再上香抽一签</button>
+          <button id="zs-jump" class="zs-link" type="button">去玩完整木龛 ↗</button>
         </div>
       </div>
-    </footer>
 
-    <!-- 居中章节目录抽屉 -->
-    <aside id="index-panel" class="index-panel" aria-hidden="true">
-      <button id="index-close-btn" class="index-close mono" type="button">CLOSE ✕</button>
-      <div class="index-inner">
-        <span class="overline" style="color:#5eead4">CHAPTER INDEX</span>
-        <h2>潘雅欣 Lauren Pan</h2>
-        <ol>
-          <li><a href="#home"><span>00 · 封面</span><small>自我介绍与核心数字</small></a></li>
-          <li><a href="#battles"><span>01 · 专题研究</span><small>六个最近关注较深的行业问题</small></a></li>
-          <li><a href="#infinite"><span>02 · 工作与复盘</span><small>跨学科经验与这几年的思考</small></a></li>
-          <li><a href="#engineering"><span>03 · 做过的工具</span><small>GitHub 三个仓库与数据流水线</small></a></li>
-          <li><a href="#atlas"><span>04 · 135幅图解</span><small>具身智能机械原理与尽调笔记</small></a></li>
-          <li><a href="#live-apps"><span>05 · 在线体验</span><small>选客图谱 / 多云看板 / 审校台 / 灶神</small></a></li>
-        </ol>
-      </div>
-    </aside>
+      <nav class="rauno-dock" id="rauno-dock" aria-label="空间工作台悬浮坞">
+        <button class="dock-item is-active" type="button" data-dock="desk" data-tip="3D 空间桌面">
+          <svg viewBox="0 0 24 24"><path d="M12 3.5L20 8v8l-8 4.5L4 16V8l8-4.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 12.5L20 8M12 12.5L4 8M12 12.5V20.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+        <button class="dock-item" type="button" data-dock="about" data-tip="00 简介与黑话">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 19c1-3.3 3.5-5 6.5-5s5.5 1.7 6.5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+        <button class="dock-item" type="button" data-dock="battles" data-tip="01 六篇研究">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.5 2.5"/><path d="M12 4a8 8 0 0 1 7.6 5.5" fill="none" stroke="#f5572f" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+        </button>
+        <button class="dock-item" type="button" data-dock="infinite" data-tip="02 习惯与 3-7-9">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.2" fill="currentColor"/><circle cx="6.5" cy="17" r="2.2" fill="currentColor"/><circle cx="17.5" cy="17" r="2.2" fill="currentColor"/><path d="M12 8.2L7.5 15M12 8.2l4.5 6.8M8.7 17h6.6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+        <button class="dock-item" type="button" data-dock="engineering" data-tip="03 做过的工具">
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 10l2.5 2L8 14m4.5 0h3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="dock-item" type="button" data-dock="atlas" data-tip="04 135幅 X-Ray">
+          <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14.8 14.8L19.5 19.5" stroke="#f5572f" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 10.5h4M10.5 8.5v4" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+        <button class="dock-item" type="button" data-dock="apps" data-tip="05 在线体验">
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="7.5" cy="8.5" r="1" fill="currentColor"/><circle cx="10.5" cy="8.5" r="1" fill="currentColor"/><path d="M3.5 11.5h17" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+        <span class="dock-sep" aria-hidden="true"></span>
+        <button class="dock-item" id="dock-cmd" type="button" data-tip="⌘K 快捷面板">
+          <span class="mono" style="font-size:11px;font-weight:800">⌘K</span>
+        </button>
+        <button class="dock-item" id="zs-trigger" type="button" data-tip="灶神抽一签" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><path d="M4 9.5L12 4l8 5.5M6.5 9.5V19h11V9.5M9.5 19v-5.5h5V19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="7.6" r="1.1" fill="#f5572f"/></svg>
+        </button>
+        <button class="dock-item is-sound-on" id="dock-sound" type="button" data-tip="微触感音效：开" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path d="M5 9.5h3.5L13 5.5v13l-4.5-4H5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path class="snd-wave" d="M16.2 9.2a4 4 0 0 1 0 5.6M18.6 7a7.2 7.2 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </nav>
+    </div>
 
-    <!-- 135 图分栏高清阅读弹窗 -->
-    <dialog id="plate-dialog" class="plate-dialog">
-      <div class="dialog-img-wrap">
-        <img id="dlg-img" src="./assets/embodied-017.jpg" alt="" />
+    <!-- =========================================================
+         LAYER 4: RAUNO ⌘K COMMAND PALETTE
+         ========================================================= -->
+    <div id="cmd-palette" class="cmd-overlay" aria-hidden="true">
+      <div class="cmd-box" role="dialog" aria-label="快捷导航与彩蛋指令">
+        <div class="cmd-input-row">
+          <span class="mono cmd-badge">⌘K</span>
+          <input id="cmd-input" type="search" placeholder="输入关键词直达，或试试「3D」「黑话」「3-7-9」「RSI」「透视镜」「抽签」…" autocomplete="off" />
+          <button id="cmd-close" class="mono cmd-esc" type="button">ESC</button>
+        </div>
+        <div id="cmd-list" class="cmd-list"></div>
       </div>
-      <div class="dialog-copy">
-        <button id="dlg-close" class="dialog-close mono" type="button">ESC 关闭</button>
-        <small id="dlg-num" class="mono" style="color:#5eead4;font-size:13px;font-weight:700"></small>
-        <h2 id="dlg-title" style="margin:0;font-size:24px;line-height:1.25"></h2>
-        <div class="dlg-block">
-          <strong>① 容易误会的地方</strong>
-          <span id="dlg-myth"></span>
-        </div>
-        <div class="dlg-block">
-          <strong>② 背后的机械原理与核查逻辑</strong>
-          <span id="dlg-truth"></span>
-        </div>
-        <div class="dlg-block" style="border:1px solid rgba(94,234,212,0.35);background:rgba(94,234,212,0.09)">
-          <strong>③ 放回挑客户、卖算力上怎么看</strong>
-          <span id="dlg-biz"></span>
-        </div>
-        <div class="dlg-nav-row">
-          <button id="dlg-prev" class="dlg-nav-btn" type="button">← 上一幅图解</button>
-          <button id="dlg-next" class="dlg-nav-btn" type="button">下一幅图解 →</button>
-        </div>
-      </div>
-    </dialog>
+    </div>
 
     <script src="./data.js"></script>
     <script src="./app.js"></script>
