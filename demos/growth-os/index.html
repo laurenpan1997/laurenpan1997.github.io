@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI GROWTH OS v904 · 客户情报与关系穿透工作台</title>
+<style>
+:root{
+  --bg:#f8f6f3;
+  --card:#ffffff;
+  --ink:#231e1a;
+  --muted:#7a736c;
+  --line:#e4ddd5;
+  --brand:#d1500a;
+  --brand-bright:#e8590c;
+  --brand-soft:#fdf1ea;
+  --sidebar:#141414;
+  --sidebar-ink:#ebebeb;
+  --sidebar-muted:#8f8a84;
+  --sidebar-line:#292929;
+  --parchment:#f7f4ee;
+  --parchment-panel:#fffdf9;
+  --line-warm:#e5ddd0;
+  --green:#1e9e55;
+  --green-soft:#e9f7ef;
+  --teal:#159c8a;
+  --teal-soft:#e8f7f5;
+  --amber:#c27803;
+  --amber-soft:#fef5e7;
+  --rose:#c0392b;
+  --rose-soft:#fdedec;
+  --blue:#2980b9;
+  --g-company:#8b5e34;
+  --g-person:#5d4a7a;
+  --g-academia:#3d6b8e;
+  --g-employer:#b07a3f;
+  --g-investor:#486b5a;
+  --g-cloud:#0e7490;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-variant-numeric:tabular-nums}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Inter",sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  font-size:13.5px;
+  line-height:1.5;
+  height:100vh;
+  overflow:hidden;
+}
+.shell{display:grid;grid-template-columns:208px minmax(0,1fr);height:100vh}
+
+/* Awwwards Matte-Black Sidebar */
+.sidebar{
+  background:var(--sidebar);
+  color:var(--sidebar-ink);
+  display:flex;
+  flex-direction:column;
+  border-right:1px solid var(--sidebar-line);
+  padding:16px 12px;
+  gap:16px;
+}
+.sb-brand{
+  display:flex;align-items:center;gap:10px;
+  padding:4px 6px 14px;
+  border-bottom:1px solid var(--sidebar-line);
+}
+.sb-logo{
+  width:32px;height:32px;border-radius:9px;
+  background:linear-gradient(135deg,#e86516,#b84306);
+  display:grid;place-items:center;
+  font-weight:800;font-size:13px;color:#fff;
+  box-shadow:0 4px 12px rgba(232,101,22,.35);
+}
+.sb-brand strong{display:block;font-size:13.5px;letter-spacing:.02em}
+.sb-brand span{display:block;font-size:11px;color:var(--sidebar-muted)}
+
+.sb-group-lbl{
+  font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:#66615c;padding:0 8px 6px;font-weight:700;
+}
+.sb-nav{display:flex;flex-direction:column;gap:4px}
+.sb-btn{
+  width:100%;border:0;background:transparent;color:#b8b3ad;
+  padding:9px 10px;border-radius:8px;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:13px;font-weight:600;text-align:left;transition:all .16s;
+}
+.sb-btn:hover{background:rgba(255,255,255,.06);color:#fff}
+.sb-btn.active{
+  background:rgba(232,101,22,.14);color:#fff;
+  box-shadow:inset 3px 0 0 var(--brand-bright);
+}
+.sb-cnt{
+  font-size:11px;padding:1px 7px;border-radius:999px;
+  background:rgba(255,255,255,.08);color:#c9c4be;font-weight:700;
+}
+.sb-btn.active .sb-cnt{background:var(--brand-bright);color:#fff}
+
+.sb-status{
+  margin-top:auto;
+  padding:12px;border-radius:10px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--sidebar-line);
+  font-size:11.5px;color:var(--sidebar-muted);
+}
+.sb-status-head{display:flex;align-items:center;gap:6px;color:#e8e3dd;font-weight:700;margin-bottom:8px}
+.dot-live{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+.sb-row{display:flex;justify-content:space-between;padding:2px 0}
+.sb-row strong{color:#ebe6e0}
+
+/* Main Workspace */
+.main{overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px}
+
+/* Hero Banner (Matte Black + Warm Orange Glow) */
+.hero{
+  background:linear-gradient(125deg,#12100e 0%,#24150c 52%,#131211 100%);
+  color:#faf7f2;
+  border-radius:12px;
+  padding:16px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  border:1px solid #2e231c;
+}
+.hero h1{font-size:17px;font-weight:750;letter-spacing:-.01em}
+.hero p{font-size:12px;color:#b8ada3;margin-top:3px}
+.hero-badges{display:flex;gap:8px;flex-wrap:wrap}
+.h-badge{
+  padding:5px 10px;border-radius:8px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+  font-size:11.5px;color:#f3ece4;
+}
+.h-badge b{color:#fb923c;margin-right:4px}
+
+/* KPI Strip with Mini Sparklines */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi-card{
+  background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:12px 14px;cursor:pointer;text-align:left;
+  display:flex;flex-direction:column;gap:6px;
+  transition:border-color .15s,box-shadow .15s,transform .15s;
+}
+.kpi-card:hover,.kpi-card.on{border-color:var(--brand);box-shadow:0 4px 14px rgba(209,80,10,.1);transform:translateY(-1px)}
+.kpi-top{display:flex;justify-content:space-between;align-items:center}
+.kpi-lbl{font-size:11.5px;color:var(--muted);font-weight:600}
+.kpi-delta{font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--green-soft);color:var(--green)}
+.kpi-val-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.kpi-val{font-size:21px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.spark{width:64px;height:22px;overflow:visible}
+
+/* View Containers */
+.view{display:none;flex-direction:column;gap:12px}
+.view.active{display:flex}
+
+/* Filter & Dynamic HVP Slider Bar */
+.toolbar{
+  background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:10px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.search-in{
+  padding:6px 11px;border:1px solid var(--line);border-radius:8px;
+  background:#faf8f5;font-size:12.5px;width:190px;color:var(--ink);
+}
+.pill{
+  border:1px solid var(--line);background:#fff;color:#4a433d;
+  padding:5px 11px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;
+}
+.pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.slider-box{
+  margin-left:auto;display:flex;align-items:center;gap:8px;
+  background:var(--brand-soft);border:1px solid #f5cdb5;
+  padding:4px 12px;border-radius:999px;font-size:12px;color:#8a3609;font-weight:600;
+}
+.slider-box input{accent-color:var(--brand);width:96px;cursor:pointer}
+
+/* Split Workbench Grid: Table + Live Inspector */
+.wb-split{display:grid;grid-template-columns:1.38fr .62fr;gap:12px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.panel-head{
+  padding:10px 14px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:12.5px;font-weight:700;color:var(--ink);background:#fcfbf9;
+}
+.panel-head span{font-size:11.5px;color:var(--muted);font-weight:500}
+
+table{width:100%;border-collapse:collapse}
+th{
+  text-align:left;padding:8px 10px;font-size:11.5px;color:var(--muted);
+  border-bottom:1px solid var(--line);background:#faf8f5;font-weight:600;white-space:nowrap;
+}
+td{padding:9px 10px;border-bottom:1px solid #f0ece6;font-size:12.5px;vertical-align:middle}
+tr.lead-row{cursor:pointer;transition:background .12s}
+tr.lead-row:hover{background:#fcf8f4}
+tr.lead-row.selected{background:var(--brand-soft)}
+.tier-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:750;white-space:nowrap;
+}
+.tier-S{background:#fef0e6;color:#c2410c;border:1px solid #fdba74}
+.tier-A{background:var(--teal-soft);color:#0f766e;border:1px solid #99f6e4}
+.tier-B{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
+.tier-C{background:#f3f4f6;color:#6b7280;border:1px solid #d1d5db}
+
+.dual-bar{display:flex;flex-direction:column;gap:3px;min-width:94px}
+.bar-line{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--muted)}
+.bar-track{flex:1;height:5px;border-radius:999px;background:#ece7e0;overflow:hidden}
+.bar-fill-tech{height:100%;background:#3d6b8e;border-radius:999px}
+.bar-fill-comp{height:100%;background:var(--brand-bright);border-radius:999px}
+
+.act-pill{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.a-go{background:var(--green-soft);color:var(--green)}
+.a-warn{background:var(--amber-soft);color:var(--amber)}
+.a-risk{background:var(--rose-soft);color:var(--rose)}
+.a-low{background:#efece7;color:#78716c}
+
+/* Right Detail Inspector with SVG Radar */
+.inspector{padding:14px;display:flex;flex-direction:column;gap:11px}
+.ins-title{font-size:15px;font-weight:800;color:var(--ink)}
+.ins-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.radar-wrap{
+  background:var(--parchment);border:1px solid var(--line-warm);
+  border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;
+}
+.radar-svg{width:132px;height:122px;flex-shrink:0}
+.radar-metrics{display:flex;flex-direction:column;gap:4px;width:100%;font-size:12px}
+.rm-row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #e2d9cb;padding-bottom:3px;white-space:nowrap}
+.rm-row b{color:var(--ink)}
+.ins-block{
+  background:#faf8f5;border:1px solid var(--line);border-radius:8px;
+  padding:9px 11px;font-size:12px;line-height:1.55;
+}
+.ins-block strong{display:block;font-size:11.5px;color:var(--brand);margin-bottom:3px}
+
+/* View 2: Parchment Interactive 4-Layer Relationship Graph */
+.graph-layout{display:grid;grid-template-columns:1.45fr .55fr;gap:12px}
+.parchment-canvas{
+  background:radial-gradient(circle at 50% 45%,#fffdf9 0%,#f7f4ee 100%);
+  border:1px solid var(--line-warm);border-radius:12px;
+  padding:12px;position:relative;
+}
+.graph-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:#5c5349;margin-bottom:8px}
+.g-dot{display:inline-flex;align-items:center;gap:4px}
+.g-dot i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.graph-svg{width:100%;height:330px;display:block}
+.g-node{cursor:pointer;transition:opacity .18s}
+.g-node circle{transition:r .18s,stroke-width .18s}
+.g-node:hover circle{stroke:#d1500a;stroke-width:3}
+.g-edge{stroke:#cfc4b2;stroke-width:1.4;fill:none;transition:stroke .18s,stroke-width .18s}
+.g-edge.hl{stroke:#d1500a;stroke-width:2.6}
+
+/* View 3: Track Distribution & Solution Matrix */
+.chart-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}
+.track-row{display:grid;grid-template-columns:108px 1fr 56px;align-items:center;gap:10px;margin-bottom:10px;font-size:12px}
+.stacked-bar{height:16px;border-radius:6px;background:#efeae3;overflow:hidden;display:flex}
+.seg-s{background:#d1500a}
+.seg-a{background:#159c8a}
+.seg-b{background:#3d6b8e}
+.seg-c{background:#c9c1b6}
+
+.sol-card{
+  padding:9px 11px;border:1px solid var(--line);border-radius:8px;
+  background:#fff;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;
+}
+.sol-card b{display:block;font-size:12.5px}
+.sol-card small{color:var(--muted);font-size:11.5px}
+.fit-pct{font-size:13px;font-weight:800;color:var(--brand);background:var(--brand-soft);padding:3px 9px;border-radius:999px}
+
+@media(max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .wb-split,.graph-layout,.chart-grid,.kpi-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo">GO</div>
+      <div>
+        <strong>AI GROWTH OS</strong>
+        <span>v904 · 统一情报工作台</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="sb-group-lbl">工作台视图</div>
+      <nav class="sb-nav">
+        <button class="sb-btn active" data-view="workbench">
+          <span>选客与 HVP 评分</span><span class="sb-cnt">8,906</span>
+        </button>
+        <button class="sb-btn" data-view="graph">
+          <span>关系穿透图谱</span><span class="sb-cnt">3度</span>
+        </button>
+        <button class="sb-btn" data-view="analytics">
+          <span>赛道分布与方案库</span><span class="sb-cnt">65项</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="sb-status">
+      <div class="sb-status-head"><span class="dot-live"></span>SQLite 主库状态</div>
+      <div class="sb-row"><span>去重企业主体</span><strong>8,906</strong></div>
+      <div class="sb-row"><span>名称别名映射</span><strong>21,316</strong></div>
+      <div class="sb-row"><span>动态事件流水</span><strong>31,059</strong></div>
+      <div class="sb-row"><span>导入检查门禁</span><strong style="color:#4ade80">7 / 7 通过</strong></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="hero">
+      <div>
+        <h1>AI 创新客户情报工作台 · HVP v3.0 动态分层</h1>
+        <p>整合统一 SQLite 主库（v904）与「前哨」人脉雷达（v5.7）｜当前展示脱敏合成样本</p>
+      </div>
+      <div class="hero-badges">
+        <span class="h-badge"><b>16 轮</b>主体清洗</span>
+        <span class="h-badge"><b>9,600+</b>双向证据挂接</span>
+        <span class="h-badge"><b>人工边界</b>不自动外发</span>
+      </div>
+    </section>
+
+    <section class="kpi-grid" id="kpiGrid">
+      <button class="kpi-card on" data-mode="all">
+        <div class="kpi-top"><span class="kpi-lbl">去重覆盖企业</span><span class="kpi-delta">+12.4%</span></div>
+        <div class="kpi-val-row">
+          <span class="kpi-val">8,906</span>
+          <svg class="spark" viewBox="0 0 64 22"><polyline fill="none" stroke="#d1500a" stroke-width="2" points="2,18 14,15 26,16 38,10 50,7 62,3"/></svg>
+        </div>
+      </button>
+      <button class="kpi-card" data-mode="early">
+        <div class="kpi-top"><span class="kpi-lbl">高校与早期前置池</span><span class="kpi-delta">S/A 优先</span></div>
+        <div class="kpi-val-row">
+          <span class="kpi-val">318</span>
+          <svg class="spark" viewBox="0 0 64 22"><polyline fill="none" stroke="#159c8a" stroke-width="2" points="2,19 14,17 26,13 38,11 50,6 62,4"/></svg>
+        </div>
+      </button>
+      <button class="kpi-card" data-mode="scale">
+        <div class="kpi-top"><span class="kpi-lbl">稳定高频调用客群</span><span class="kpi-delta">复购主力</span></div>
+        <div class="kpi-val-row">
+          <span class="kpi-val">142</span>
+          <svg class="spark" viewBox="0 0 64 22"><polyline fill="none" stroke="#3d6b8e" stroke-width="2" points="2,15 14,14 26,12 38,9 50,8 62,5"/></svg>
+        </div>
+      </button>
+      <button class="kpi-card" data-mode="filter">
+        <div class="kpi-top"><span class="kpi-lbl">降权与风险拦截</span><span class="kpi-delta" style="background:#fef5e7;color:#c27803">自动识别</span></div>
+        <div class="kpi-val-row">
+          <span class="kpi-val">64</span>
+          <svg class="spark" viewBox="0 0 64 22"><polyline fill="none" stroke="#c27803" stroke-width="2" points="2,8 14,11 26,10 38,14 50,15 62,18"/></svg>
+        </div>
+      </button>
+    </section>
+
+    <!-- VIEW 1: WORKBENCH -->
+    <section class="view active" id="view-workbench">
+      <div class="toolbar">
+        <input id="q" class="search-in" type="search" placeholder="搜索画像、动态或赛道…">
+        <button class="pill on" data-track="all">全部赛道</button>
+        <button class="pill" data-track="具身智能">具身智能</button>
+        <button class="pill" data-track="AI4S生科">AI4S生科</button>
+        <button class="pill" data-track="企业Token">企业Token</button>
+        <button class="pill" data-track="前沿模型">前沿模型</button>
+        <div class="slider-box">
+          <span>当期算力权重</span>
+          <strong id="wVal">55%</strong>
+          <input id="wSlider" type="range" min="20" max="80" value="55">
+        </div>
+      </div>
+
+      <div class="wb-split">
+        <div class="panel">
+          <div class="panel-head">
+            <span>HVP v3.0 综合排序列表（点击行切换右侧雷达与证据）</span>
+            <span id="rowCount">共 9 条样本</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>客户类型画像</th><th>赛道</th><th>HVP 分层</th><th>潜力 / 算力</th><th>建议动作</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span>单客三维评估与跟进详情</span>
+            <span id="insTrack">具身智能</span>
+          </div>
+          <div class="inspector" id="inspector"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: PARCHMENT 4-LAYER GRAPH -->
+    <section class="view" id="view-graph">
+      <div class="graph-layout">
+        <div class="parchment-canvas">
+          <div class="graph-legend">
+            <span class="g-dot"><i style="background:#8b5e34"></i>目标企业</span>
+            <span class="g-dot"><i style="background:#5d4a7a"></i>核心创始人</span>
+            <span class="g-dot"><i style="background:#3d6b8e"></i>高校课题组</span>
+            <span class="g-dot"><i style="background:#b07a3f"></i>前雇主背景</span>
+            <span class="g-dot"><i style="background:#486b5a"></i>早期投资机构</span>
+            <span style="margin-left:auto;color:#8b5e34;font-weight:700">点击任意节点高亮三度引荐路径</span>
+          </div>
+          <svg class="graph-svg" id="relGraph" viewBox="0 0 640 330"></svg>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span>节点档案与触达路径</span><span>前哨 v5.7</span></div>
+          <div class="inspector" id="graphInfo"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ANALYTICS & SOLUTIONS -->
+    <section class="view" id="view-analytics">
+      <div class="chart-grid">
+        <div class="panel">
+          <div class="panel-head"><span>重点赛道 HVP 分层堆叠分布（S / A / B / C）</span><span>样本汇总</span></div>
+          <div style="padding:14px" id="trackBars"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><span>核心产品方案自动适配推荐</span><span>65 项在库方案</span></div>
+          <div style="padding:14px" id="solList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const LEADS = [
+  { id:1, name:"具身操作基座与仿真实验室", track:"具身智能", mode:"early", tech:95, comp:91, reach:88, sig:"顶尖高校课题组衍生，首轮融资完成，正在集中招聘多机分布式训练工程师。", act:"提前对接", cls:"a-go", path:"高校机器人实验室 → 早期硬科技基金（二度可引荐）", play:"在公开招采前通过学术与投资人脉建立联系，匹配训练集群与高速存储方案。" },
+  { id:2, name:"大型高端装备研发中心", track:"企业Token", mode:"scale", tech:82, comp:95, reach:90, sig:"核对实际调用结构，研发团队代码生成与单元测试占模型消耗主要份额。", act:"研发切入", cls:"a-go", path:"研发效能部门直连（既有技术交流基础）", play:"直接对接研发效能负责人，推进年度阶梯用量协议与上下文缓存绑定。" },
+  { id:3, name:"全原子蛋白质生成模型创企", track:"AI4S生科", mode:"early", tech:93, comp:85, reach:82, sig:"早期技术路演中识别，自研蛋白质生成模型并直接采购 GPU 训练算力。", act:"早期建联", cls:"a-go", path:"生科孵化器路演 → 联合创始人直接沟通", play:"区别于传统药企信息化采购，属于直接为模型训练付费的主体，尽早建立技术沟通。" },
+  { id:4, name:"代码与推理自我改进(RSI)实验室", track:"前沿模型", mode:"early", tech:98, comp:77, reach:76, sig:"基础模型核心研究者创立，专注强化学习合成数据与自动化研发实验。", act:"早期跟踪", cls:"a-go", path:"顶会论文作者库 → 共同投资方引荐", play:"调高长期技术潜力权重后排至首位：早期安排架构师参与技术交流。" },
+  { id:5, name:"连锁零售巡检督办 Agent 服务商", track:"企业Token", mode:"scale", tech:79, comp:88, reach:86, sig:"单店视觉巡检已跑通，正向数百家连锁门店复制线上调用。", act:"随店扩容", cls:"a-go", path:"行业 ISV 生态渠道协同推进", play:"具备低成本跨门店复制特征，随门店扩张同步增长，推荐高性价比多模态推理接口。" },
+  { id:6, name:"自建统一模型网关大型研究院", track:"企业Token", mode:"filter", tech:85, comp:89, reach:80, sig:"上千名工程师高频调用，底层自建统一转发网关，具备快速切换供应商条件。", act:"切流预警", cls:"a-warn", path:"既有大客户技术接口人", play:"单纯依赖价格折扣容易被快速切换，需结合上下文缓存、权限隔离与年度保底条款。" },
+  { id:7, name:"高并发多模态漫剧与出海内容团队", track:"企业Token", mode:"scale", tech:74, comp:86, reach:84, sig:"批量视频与分镜生成任务稳定，核实具备持续真实的日均消耗。", act:"包月协议", cls:"a-go", path:"区域创新团队定向拜访", play:"具备持续真实消耗记录，适合推进月度固定用量套餐。" },
+  { id:8, name:"依赖互采冲量的短期算力转售方", track:"具身智能", mode:"filter", tech:38, comp:78, reach:60, sig:"短期询价规模较大，但缺乏下游持续运行日志，存在关联方互采迹象。", act:"弹性限配", cls:"a-risk", path:"区域渠道转介", play:"执行资源风控：仅提供短期富余弹性资源，不占用长期主力卡池。" },
+  { id:9, name:"精密谐波减速器与传动部件龙头", track:"具身智能", mode:"filter", tech:88, comp:26, reach:70, sig:"硬件毛利较高，核心壁垒在热处理与精密齿形加工，云端训练消耗极少。", act:"自动降权", cls:"a-low", path:"公开产业链名录", play:"硬件高毛利不等于高云算力消耗，系统自动调低算力跟进优先级。" }
+];
+
+let curMode="all", curTrack="all", weight=0.55, selectedId=1;
+
+function tier(s){ return s>=88?"S":s>=80?"A":s>=65?"B":"C"; }
+
+function drawRadar(tech, comp, reach){
+  const cx=59, cy=61, R=44;
+  const pts = [
+    [cx, cy - R*(tech/100)],
+    [cx + R*0.866*(comp/100), cy + R*0.5*(comp/100)],
+    [cx - R*0.866*(reach/100), cy + R*0.5*(reach/100)]
+  ];
+  const outer = [[cx,cy-R],[cx+R*0.866,cy+R*0.5],[cx-R*0.866,cy+R*0.5]];
+  const mid = [[cx,cy-R*0.55],[cx+R*0.866*0.55,cy+R*0.5*0.55],[cx-R*0.866*0.55,cy+R*0.5*0.55]];
+  const str = arr => arr.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+  return `
+    <svg class="radar-svg" viewBox="0 0 118 118">
+      <polygon points="${str(outer)}" fill="#fffdf9" stroke="#d8cfc1" stroke-width="1"/>
+      <polygon points="${str(mid)}" fill="none" stroke="#e5ddd0" stroke-width="1" stroke-dasharray="2 2"/>
+      ${outer.map(p=>`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="#e5ddd0" stroke-width="1"/>`).join("")}
+      <polygon points="${str(pts)}" fill="rgba(209,80,10,0.2)" stroke="#d1500a" stroke-width="2"/>
+      ${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#d1500a"/>`).join("")}
+      <text x="${cx}" y="11" text-anchor="middle" font-size="9.5" fill="#5c5349" font-weight="700">技术 ${tech}</text>
+      <text x="108" y="102" text-anchor="end" font-size="9.5" fill="#5c5349" font-weight="700">算力 ${comp}</text>
+      <text x="10" y="102" text-anchor="start" font-size="9.5" fill="#5c5349" font-weight="700">触达 ${reach}</text>
+    </svg>
+  `;
+}
+
+function renderWorkbench(){
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const rows = LEADS.map(d => ({...d, hvp: Math.round(d.tech*(1-weight) + d.comp*weight)}))
+    .filter(d => (curMode==="all" || d.mode===curMode) && (curTrack==="all" || d.track===curTrack))
+    .filter(d => !q || (d.name+d.track+d.sig+d.act).toLowerCase().includes(q))
+    .sort((a,b) => b.hvp - a.hvp);
+
+  document.getElementById("rowCount").textContent = `显示 ${rows.length} / ${LEADS.length} 条样本`;
+  if(rows.length && !rows.some(r => r.id===selectedId)) selectedId = rows[0].id;
+
+  document.getElementById("tbody").innerHTML = rows.map((r,i)=>{
+    const t = tier(r.hvp);
+    return `
+      <tr class="lead-row ${r.id===selectedId?'selected':''}" data-id="${r.id}">
+        <td><strong>#${i+1}</strong></td>
+        <td><strong>${r.name}</strong></td>
+        <td style="color:#7a736c">${r.track}</td>
+        <td><span class="tier-badge tier-${t}">${t} 级 · ${r.hvp}</span></td>
+        <td>
+          <div class="dual-bar">
+            <div class="bar-line"><span style="width:30px;white-space:nowrap">潜 ${r.tech}</span><div class="bar-track"><div class="bar-fill-tech" style="width:${r.tech}%"></div></div></div>
+            <div class="bar-line"><span style="width:30px;white-space:nowrap">算 ${r.comp}</span><div class="bar-track"><div class="bar-fill-comp" style="width:${r.comp}%"></div></div></div>
+          </div>
+        </td>
+        <td><span class="act-pill ${r.cls}">${r.act}</span></td>
+      </tr>
+    `;
+  }).join("");
+
+  document.querySelectorAll(".lead-row").forEach(tr => tr.addEventListener("click", ()=>{
+    selectedId = Number(tr.dataset.id);
+    renderWorkbench();
+  }));
+
+  const cur = rows.find(r=>r.id===selectedId) || rows[0];
+  if(cur){
+    const t = tier(cur.hvp);
+    document.getElementById("insTrack").textContent = `${cur.track} · ${t} 级`;
+    document.getElementById("inspector").innerHTML = `
+      <div>
+        <div class="ins-title">${cur.name}</div>
+        <div class="ins-sub">HVP v3.0 综合得分：<strong>${cur.hvp}</strong>（权重：潜力 ${Math.round((1-weight)*100)}% / 算力 ${Math.round(weight*100)}%）</div>
+      </div>
+      <div class="radar-wrap">
+        ${drawRadar(cur.tech, cur.comp, cur.reach)}
+        <div class="radar-metrics">
+          <div class="rm-row"><span>长期技术潜力</span><b>${cur.tech} / 100</b></div>
+          <div class="rm-row"><span>当期算力需求</span><b>${cur.comp} / 100</b></div>
+          <div class="rm-row"><span>人脉可触达度</span><b>${cur.reach} / 100</b></div>
+          <div class="rm-row" style="border:0"><span>建议优先级</span><b style="color:#d1500a">${t} 级 · ${cur.act}</b></div>
+        </div>
+      </div>
+      <div class="ins-block"><strong>前哨人脉路径</strong>${cur.path}</div>
+      <div class="ins-block"><strong>核实动态（7 道检查通过）</strong>${cur.sig}</div>
+      <div class="ins-block" style="background:#fdf1ea;border-color:#f5cdb5"><strong>跟进策略</strong>${cur.play}</div>
+    `;
+  }
+}
+
+/* Interactive Parchment 4-Layer Graph */
+const NODES = [
+  {id:"c1", x:320, y:165, r:26, col:"#8b5e34", lbl:"目标创企", sub:"具身基座实验室", desc:"核心目标客户：正在搭建多机分布式物理仿真与 VLA 训练集群，处于首轮融资后扩招期。"},
+  {id:"p1", x:185, y:100, r:19, col:"#5d4a7a", lbl:"创始人 A", sub:"首席科学家", desc:"核心技术决策人：负责模型架构与训练集群采购，偏好先做 7 天集群稳定性实测。"},
+  {id:"p2", x:455, y:100, r:19, col:"#5d4a7a", lbl:"联创 B", sub:"工程负责人", desc:"系统工程负责人：关注高速存储吞吐与多机通信延迟，直接拍板云基础设施选型。"},
+  {id:"a1", x:95,  y:215, r:18, col:"#3d6b8e", lbl:"顶尖课题组", sub:"学术源头", desc:"师承关系源头：该实验室近两年已孵化 3 家具身与世界模型创业团队，存在常态化算力协作。"},
+  {id:"e1", x:245, y:275, r:17, col:"#b07a3f", lbl:"前模型大厂", sub:"共事经历", desc:"工程团队前雇主：多位核心骨干曾在头部模型厂负责后训练基础设施，熟悉大规模训练调度。"},
+  {id:"v1", x:520, y:235, r:20, col:"#486b5a", lbl:"硬科技基金", sub:"领投机构", desc:"首轮领投机构：与我方保持定期项目交流，可作为二度暖引荐桥梁提前安排架构师对接。"},
+  {id:"s1", x:395, y:280, r:16, col:"#0e7490", lbl:"仿真方案包", sub:"65 项库匹配", desc:"系统自动匹配：多机训推一体集群 + 具身仿真存储加速方案（匹配度 94%）。"}
+];
+const EDGES = [
+  ["c1","p1","创始"],["c1","p2","联创"],["p1","a1","师承"],["p2","e1","前同事"],
+  ["c1","v1","领投"],["p2","v1","引荐"],["c1","s1","适配"],["a1","e1","合作论文"]
+];
+let activeNode = "c1";
+
+function renderGraph(){
+  const svg = document.getElementById("relGraph");
+  const isConn = (a,b) => a===activeNode || b===activeNode;
+  const nodeMap = Object.fromEntries(NODES.map(n=>[n.id,n]));
+  svg.innerHTML =
+    `<circle cx="320" cy="165" r="88" fill="none" stroke="#e8dfd0" stroke-dasharray="4 4"/>` +
+    `<circle cx="320" cy="165" r="154" fill="none" stroke="#eee6d9" stroke-dasharray="4 4"/>` +
+    EDGES.map(([u,v,lbl])=>{
+      const nu=nodeMap[u], nv=nodeMap[v], hl=isConn(u,v);
+      const mx=(nu.x+nv.x)/2, my=(nu.y+nv.y)/2;
+      return `<line class="g-edge ${hl?'hl':''}" x1="${nu.x}" y1="${nu.y}" x2="${nv.x}" y2="${nv.y}"/>` +
+             `<text x="${mx}" y="${my-4}" text-anchor="middle" font-size="10" fill="${hl?'#d1500a':'#9a8f80'}" font-weight="700">${lbl}</text>`;
+    }).join("") +
+    NODES.map(n=>{
+      const sel = n.id===activeNode;
+      return `
+        <g class="g-node" data-nid="${n.id}">
+          <circle cx="${n.x}" cy="${n.y}" r="${sel?n.r+3:n.r}" fill="${n.col}" stroke="${sel?'#d1500a':'#fffdf9'}" stroke-width="${sel?3:2}"/>
+          <text x="${n.x}" y="${n.y+3}" text-anchor="middle" font-size="10.5" fill="#fff" font-weight="700">${n.lbl}</text>
+          <text x="${n.x}" y="${n.y+n.r+14}" text-anchor="middle" font-size="10" fill="#5c5349" font-weight="600">${n.sub}</text>
+        </g>
+      `;
+    }).join("");
+
+  svg.querySelectorAll(".g-node").forEach(g => g.addEventListener("click", ()=>{
+    activeNode = g.dataset.nid;
+    renderGraph();
+  }));
+
+  const cur = nodeMap[activeNode];
+  const links = EDGES.filter(([u,v])=>u===activeNode||v===activeNode)
+    .map(([u,v,lbl])=>`${nodeMap[u===activeNode?v:u].lbl}（${lbl}）`).join(" · ");
+  document.getElementById("graphInfo").innerHTML = `
+    <div>
+      <span class="tier-badge tier-S" style="background:#f7f4ee;color:${cur.col};border-color:${cur.col}">${cur.sub}</span>
+      <div class="ins-title" style="margin-top:8px">${cur.lbl}</div>
+    </div>
+    <div class="ins-block"><strong>节点核实说明</strong>${cur.desc}</div>
+    <div class="ins-block"><strong>直接关联节点</strong>${links}</div>
+    <div class="ins-block" style="background:#fdf1ea;border-color:#f5cdb5"><strong>推荐暖引荐路径</strong>通过「${cur.lbl}」关联的早期投资机构或课题组顾问建立技术初访，避开冷启动推销。</div>
+  `;
+}
+
+function renderAnalytics(){
+  const tracks = [
+    {name:"具身智能", s:18, a:26, b:31, c:25, total:"1,420"},
+    {name:"AI4S 生命科学", s:15, a:28, b:34, c:23, total:"1,136"},
+    {name:"企业 Token", s:22, a:30, b:28, c:20, total:"2,680"},
+    {name:"前沿模型 / RSI", s:31, a:34, b:21, c:14, total:"640"},
+    {name:"训练数据与环境", s:19, a:25, b:29, c:27, total:"890"},
+    {name:"多模态与出海", s:14, a:29, b:33, c:24, total:"2,140"}
+  ];
+  document.getElementById("trackBars").innerHTML =
+    `<div style="display:flex;gap:12px;font-size:11.5px;color:#7a736c;margin-bottom:12px">
+      <span><b style="color:#d1500a">■</b> S 级优先</span>
+      <span><b style="color:#159c8a">■</b> A 级重点</span>
+      <span><b style="color:#3d6b8e">■</b> B 级观察</span>
+      <span><b style="color:#c9c1b6">■</b> C 级降权</span>
+    </div>` +
+    tracks.map(t=>`
+      <div class="track-row">
+        <strong>${t.name}</strong>
+        <div class="stacked-bar" title="S:${t.s}% A:${t.a}% B:${t.b}% C:${t.c}%">
+          <div class="seg-s" style="width:${t.s}%"></div>
+          <div class="seg-a" style="width:${t.a}%"></div>
+          <div class="seg-b" style="width:${t.b}%"></div>
+          <div class="seg-c" style="width:${t.c}%"></div>
+        </div>
+        <span style="text-align:right;color:#7a736c">${t.total}</span>
+      </div>
+    `).join("");
+
+  const sols = [
+    {t:"多机分布式训推集群 + 高速存储加速", s:"适配：具身操作基座、前沿模型与 RSI 实验室", pct:"96%"},
+    {t:"企业研发代码辅助与上下文缓存方案", s:"适配：高端装备、汽车与金融软件研发中心", pct:"93%"},
+    {t:"AI4S 高通量仿真与蛋白质计算底座", s:"适配：生物医药原生模型团队与科研院所", pct:"91%"},
+    {t:"多模态推理保底包与统一网关对接工具", s:"适配：连锁巡检 Agent 与出海内容工作室", pct:"88%"}
+  ];
+  document.getElementById("solList").innerHTML = sols.map(s=>`
+    <div class="sol-card">
+      <div><b>${s.t}</b><small>${s.s}</small></div>
+      <span class="fit-pct">${s.pct}</span>
+    </div>
+  `).join("");
+}
+
+/* Wiring */
+document.querySelectorAll(".sb-btn").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".sb-btn").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  const v = b.dataset.view;
+  document.querySelectorAll(".view").forEach(vw=>vw.classList.toggle("active", vw.id==="view-"+v));
+}));
+document.querySelectorAll(".kpi-card").forEach(k=>k.addEventListener("click",()=>{
+  document.querySelectorAll(".kpi-card").forEach(x=>x.classList.remove("on"));
+  k.classList.add("on");
+  curMode = k.dataset.mode;
+  renderWorkbench();
+}));
+document.querySelectorAll(".pill").forEach(p=>p.addEventListener("click",()=>{
+  document.querySelectorAll(".pill").forEach(x=>x.classList.remove("on"));
+  p.classList.add("on");
+  curTrack = p.dataset.track;
+  renderWorkbench();
+}));
+document.getElementById("q").addEventListener("input", renderWorkbench);
+document.getElementById("wSlider").addEventListener("input", e=>{
+  weight = Number(e.target.value)/100;
+  document.getElementById("wVal").textContent = e.target.value + "%";
+  renderWorkbench();
+});
+
+renderWorkbench();
+renderGraph();
+renderAnalytics();
+</script>
+</body>
+</html>

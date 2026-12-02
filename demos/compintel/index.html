@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CompIntel v406 · 重点客户经营与多云份额平台</title>
+<style>
+:root{
+  --bg:#f4f4f2;
+  --card:#ffffff;
+  --ink:#18181b;
+  --muted:#63605b;
+  --line:#e0dfda;
+  --primary:#bc4d16;
+  --primary-soft:#fdf1eb;
+  --sidebar:#1b1512;
+  --sidebar-ink:#e3d8cb;
+  --sidebar-muted:#9c8f82;
+  --sidebar-accent:#f69a44;
+  --sidebar-line:#332822;
+  --ips-ours:#298261;
+  --ips-ours-bg:#ebf7f2;
+  --ips-rival:#bd7a23;
+  --ips-rival-bg:#fef6e9;
+  --ips-gap:#af0f21;
+  --ips-gap-bg:#fdeef0;
+  --c-self:#2563eb;
+  --c-va:#f59e0b;
+  --c-vb:#4f46e5;
+  --c-vc:#e11d48;
+  --c-vd:#0ea5e9;
+  --shadow:0 1px 2px rgba(24,24,27,.04),0 4px 14px rgba(24,24,27,.04);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-variant-numeric:tabular-nums}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:13.5px;line-height:1.55;
+  height:100vh;overflow:hidden;
+}
+.serif{font-family:"Songti SC","STSong","Source Han Serif CN","Noto Serif SC",serif;font-weight:700}
+.shell{display:grid;grid-template-columns:206px minmax(0,1fr);height:100vh}
+
+/* Warm Charcoal Editorial Sidebar */
+.sidebar{
+  background:var(--sidebar);color:var(--sidebar-ink);
+  border-right:1px solid var(--sidebar-line);
+  padding:16px 12px;display:flex;flex-direction:column;gap:14px;
+}
+.sb-head{padding:4px 6px 14px;border-bottom:1px solid var(--sidebar-line)}
+.sb-head .eyebrow{font-size:10px;letter-spacing:.14em;color:var(--sidebar-accent);font-weight:800}
+.sb-head h2{font-size:16px;margin-top:3px;color:#faf6f0}
+.sb-head small{font-size:11px;color:var(--sidebar-muted)}
+
+.sb-nav{display:flex;flex-direction:column;gap:4px}
+.sb-btn{
+  border:0;background:transparent;color:#c2b5a8;padding:9px 10px;border-radius:8px;
+  cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+  font-size:13px;font-weight:600;text-align:left;transition:all .15s;
+}
+.sb-btn:hover{background:rgba(255,255,255,.06);color:#fff}
+.sb-btn.active{background:#2d221c;color:#fff;box-shadow:inset 3px 0 0 var(--sidebar-accent)}
+.sb-tag{font-size:10.5px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.08);color:#d7cabe}
+.sb-btn.active .sb-tag{background:var(--sidebar-accent);color:#1b1512;font-weight:800}
+
+.rls-box{
+  margin-top:auto;padding:12px;border-radius:10px;
+  background:rgba(255,255,255,.04);border:1px solid var(--sidebar-line);
+}
+.rls-box strong{display:block;font-size:11.5px;color:var(--sidebar-accent);margin-bottom:7px}
+.role-btn{
+  width:100%;margin-top:5px;padding:7px 9px;border-radius:7px;
+  border:1px solid #3f3129;background:#241c18;color:#c8bbb0;
+  font-size:12px;font-weight:600;cursor:pointer;text-align:left;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.role-btn.on{border-color:var(--sidebar-accent);background:rgba(246,154,68,.16);color:#fff}
+
+/* Main Editorial Canvas */
+.main{overflow-y:auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px}
+.top-strip{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:14px 18px;box-shadow:var(--shadow);
+  display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+}
+.top-strip h1{font-size:19px;color:var(--ink)}
+.top-strip p{font-size:12px;color:var(--muted);margin-top:2px}
+.rls-pill{
+  padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;
+  border:1px solid var(--line);background:#faf9f6;
+}
+.rls-pill.demo{background:var(--ips-gap-bg);border-color:#f3bcc3;color:var(--ips-gap)}
+.rls-pill.pmo{background:var(--ips-ours-bg);border-color:#a7dfc9;color:var(--ips-ours)}
+
+.view{display:none;flex-direction:column;gap:12px}
+.view.active{display:flex}
+
+.bp-card{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:15px 16px;box-shadow:var(--shadow);
+}
+.bp-title{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #efeee9;
+}
+.bp-title h3{font-size:15.5px;color:var(--ink)}
+.bp-title span{font-size:11.5px;color:var(--muted)}
+
+/* View 1: 18-Cell Interactive Business Panorama */
+.pan-grid{display:grid;grid-template-columns:1.38fr .62fr;gap:12px;align-items:start}
+.legend{display:flex;gap:14px;font-size:11.5px;color:var(--muted);margin-bottom:10px;flex-wrap:wrap}
+.legend b{font-weight:700}
+table.matrix{width:100%;border-collapse:separate;border-spacing:6px}
+table.matrix th{font-size:11.5px;color:var(--muted);padding:3px;font-weight:700;text-align:center}
+.cell{
+  width:100%;min-height:66px;border-radius:9px;border:1px solid var(--line);
+  background:#fbfbfa;padding:7px 9px;text-align:left;cursor:pointer;
+  display:flex;flex-direction:column;justify-content:space-between;
+  transition:transform .14s,box-shadow .14s,border-color .14s;
+}
+.cell:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(24,24,27,.07)}
+.cell.ours{border-left:3.5px solid var(--ips-ours);background:#f9fdfb}
+.cell.rival{border-left:3.5px solid var(--ips-rival);background:#fffcf7}
+.cell.gap{border-left:3.5px solid var(--ips-gap);background:#fff9fa}
+.cell.active{border-color:var(--primary);box-shadow:0 0 0 1.5px var(--primary)}
+.cell b{font-size:12px;line-height:1.25;color:var(--ink)}
+.cell small{font-size:10.5px;color:var(--muted);font-weight:600}
+
+/* Right Detail Card */
+.fin-row{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:8px 11px;border-radius:8px;background:#faf9f6;border:1px solid var(--line);
+  margin-top:7px;font-size:12.5px;
+}
+.masked{
+  color:var(--ips-gap);background:var(--ips-gap-bg);
+  border:1px solid #f4c2c8;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;
+}
+.callout{
+  margin-top:10px;padding:10px 12px;border-radius:9px;
+  background:#f7faf9;border-left:3px solid var(--ips-ours);font-size:12.5px;line-height:1.55;
+}
+.callout.rd{background:var(--primary-soft);border-left-color:var(--primary)}
+.callout strong{display:block;font-size:11.5px;margin-bottom:3px;color:var(--ink)}
+
+/* Coverage Donut + Multi-Cloud MarketShareBar */
+.share-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:12px}
+.ms-item{padding:11px 0;border-bottom:1px solid #efeee9}
+.ms-item:last-child{border-bottom:0}
+.ms-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.ms-head strong{font-size:13.5px}
+.ms-head small{font-size:11.5px;color:var(--muted)}
+.ms-bar{display:flex;height:10px;width:100%;overflow:hidden;border-radius:999px;background:#ecebe6}
+.ms-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.ms-pill{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid;font-weight:600}
+
+.donut-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0}
+.donut-svg{width:170px;height:170px}
+.donut-legend{width:100%;display:grid;gap:7px;font-size:12px}
+.dl-row{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:#faf9f6;border:1px solid var(--line)}
+
+/* View 3: Architecture & 4-Tier RLS Matrix */
+.rls-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.rls-table th{background:#faf9f6;padding:9px 10px;border-bottom:1.5px solid var(--line);text-align:left;color:var(--muted)}
+.rls-table td{padding:9px 10px;border-bottom:1px solid #efeee9}
+.ok{color:var(--ips-ours);font-weight:700}
+.no{color:var(--ips-gap);font-weight:700}
+
+@media(max-width:880px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .pan-grid,.share-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sb-head">
+      <div class="eyebrow">COMPINTEL · v406</div>
+      <h2 class="serif">客户经营与竞争平台</h2>
+      <small>49 次 SQL 迁移 · 4 级 RLS 隔离</small>
+    </div>
+
+    <nav class="sb-nav">
+      <button class="sb-btn active" data-view="panorama">
+        <span>客户 18 格全景矩阵</span><span class="sb-tag">6×3</span>
+      </button>
+      <button class="sb-btn" data-view="share">
+        <span>多云份额与覆盖分布</span><span class="sb-tag">5行业</span>
+      </button>
+      <button class="sb-btn" data-view="rls">
+        <span>四级行级权限矩阵</span><span class="sb-tag">RLS</span>
+      </button>
+    </nav>
+
+    <div class="rls-box">
+      <strong>实时切换账号权限（PostgreSQL RLS）</strong>
+      <button class="role-btn on" data-role="pmo"><span>内部管理账号</span><span>全量</span></button>
+      <button class="role-btn" data-role="demo"><span>外部观摩账号</span><span>脱敏</span></button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="top-strip">
+      <div>
+        <h1 class="serif">重点客户全景与竞争分析（合成脱敏样本）</h1>
+        <p>复刻线上 React 18 + PostgreSQL 平台交互：支持 18 格业务透视、多云占比条与数据库级行权限切换</p>
+      </div>
+      <span id="roleBadge" class="rls-pill pmo">当前身份：内部管理账号（可查看商务与毛利层级）</span>
+    </section>
+
+    <!-- VIEW 1: 18-CELL PANORAMA -->
+    <section class="view active" id="view-panorama">
+      <div class="pan-grid">
+        <div class="bp-card">
+          <div class="bp-title">
+            <h3 class="serif">单客 6 业务环节 × 3 产品层级全景矩阵</h3>
+            <span>点击任意格子查看右侧切入策略</span>
+          </div>
+          <div class="legend">
+            <span><b style="color:var(--ips-ours)">■</b> 本方在服（稳续费 / 扩购）</span>
+            <span><b style="color:var(--ips-rival)">■</b> 外部竞品存量（寻找薄弱点）</span>
+            <span><b style="color:var(--ips-gap)">■</b> 空白高潜切口（优先推进）</span>
+          </div>
+          <table class="matrix" id="grid"></table>
+        </div>
+
+        <div class="bp-card" id="detail"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: MULTI-CLOUD MARKET SHARE BAR + IPS DONUT -->
+    <section class="view" id="view-share">
+      <div class="share-grid">
+        <div class="bp-card">
+          <div class="bp-title">
+            <h3 class="serif">重点行业多云份额格局（脱敏示意）</h3>
+            <span>品牌色堆叠占比条 + 前 3 名胶囊</span>
+          </div>
+          <div id="shareBars"></div>
+        </div>
+
+        <div class="bp-card">
+          <div class="bp-title">
+            <h3 class="serif">当前 18 格覆盖状态分布</h3>
+            <span>按格统计</span>
+          </div>
+          <div class="donut-wrap" id="donutBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: 4-TIER RLS PERMISSION MATRIX -->
+    <section class="view" id="view-rls">
+      <div class="bp-card">
+        <div class="bp-title">
+          <h3 class="serif">PostgreSQL 四级行级权限隔离设计（数据库层强制执行）</h3>
+          <span>独立财务视图物理拆分，防止越权读取</span>
+        </div>
+        <table class="rls-table">
+          <thead>
+            <tr>
+              <th>账号角色</th><th>公开业务全景</th><th>竞品动态与案例</th><th>内部推进与风险标注</th><th>商务报价与毛利视图</th><th>截图 OCR 审核入库</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>管理员 / 战略管理</strong></td><td class="ok">✓ 可读写</td><td class="ok">✓ 可读写</td><td class="ok">✓ 全部可见</td><td class="ok">✓ 全部可见</td><td class="ok">✓ 审核与发布</td></tr>
+            <tr><td><strong>行业销售 / 客户经理</strong></td><td class="ok">✓ 所属行业</td><td class="ok">✓ 所属行业</td><td class="ok">✓ 所属客户</td><td class="ok">✓ 所属客户</td><td class="ok">✓ 提交草稿</td></tr>
+            <tr><td><strong>产研与解决方案</strong></td><td class="ok">✓ 全部只读</td><td class="ok">✓ 全部只读</td><td class="ok">✓ 产品缺口项</td><td class="no">✕ 视图隔离屏蔽</td><td class="no">✕ 只读</td></tr>
+            <tr><td><strong>外部观摩账号（演示）</strong></td><td class="ok">✓ 汇总视图</td><td class="ok">✓ 脱敏案例</td><td class="no">✕ 已隐藏</td><td class="no">✕ 已隐藏</td><td class="no">✕ 禁止写入</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const STAGES = ["产品企划","研发测试","采购供应","工厂制造","营销门店","售后服务"];
+const LAYERS = ["Agent 应用","大模型 API","算力与云底座"];
+const CELLS = {
+  "Agent 应用|0": { s:"gap", t:"竞品配置自动跟踪", sub:"待探索", margin:"高附加值应用层", budget:"部门级专项立项", play:"向产品企划团队演示网页变更监测与原文溯源样板。", rd:"支持长周期网页快照对比。" },
+  "Agent 应用|1": { s:"ours", t:"研发单测与代码审查", sub:"试点转正", margin:"高粘性高复购层", budget:"年度席位+用量包", play:"顺着既有代码生成合作，按研发团队规模持续扩购。", rd:"支持长任务中断后自动续跑。" },
+  "Agent 应用|2": { s:"gap", t:"多批次采购单据核对", sub:"★ 优先切口", margin:"高附加值应用层", budget:"跨厂区复制立项", play:"每天高频重复、多厂区流程一致、采购与财务责任人明确，列为优先拜访切口。", rd:"对接客户既有 ERP 审批流并保留人工复核快照。" },
+  "Agent 应用|3": { s:"gap", t:"设备停机原因排查", sub:"空白试点", margin:"行业知识密集层", budget:"单厂标杆试点", play:"先在已部署边缘节点的标杆工厂小范围验证效果。", rd:"将产线排障经验整理为可复用规则包。" },
+  "Agent 应用|4": { s:"gap", t:"连锁门店巡检督办", sub:"★ 易复制", margin:"高复制性主力层", budget:"多网点推广包", play:"单店验证跑通即可复制到数百家终端门店，联合区域团队共推。", rd:"接入企业办公 IM 自动提醒与整改进度跟踪。" },
+  "Agent 应用|5": { s:"rival", t:"万页维修手册排障", sub:"竞品受阻", margin:"高壁垒专业场景", budget:"存量替换机会", play:"通用问答易混淆不同年款参数，用严格绑定手册页码的受控方案替换。", rd:"按产品年款独立管理知识库版本。" },
+
+  "大模型 API|0": { s:"ours", t:"用户反馈聚类分析", sub:"小量在用", margin:"标准接口层", budget:"月度按量计费", play:"将零散手工调用升级为月度自动批处理流程。", rd:"提升长列表结构化抽取吞吐。" },
+  "大模型 API|1": { s:"ours", t:"研发团队代码生成", sub:"核心主力", margin:"高频主力消耗层", budget:"年度阶梯保底包", play:"继续推广至嵌入式与测试团队，签年度阶梯协议防范自有网关切流。", rd:"提供按子部门独立统计与对账接口。" },
+  "大模型 API|2": { s:"gap", t:"多语种报价单识别", sub:"空白机会", margin:"多模态增值层", budget:"海外采购专项", play:"配合采购数字化团队验证跨页表格与印章遮挡识别。", rd:"优化印章重叠处数字识别准确率。" },
+  "大模型 API|3": { s:"ours", t:"工业缺陷样本合成", sub:"联合项目", margin:"模型调优高价值层", budget:"随视觉项目打包", play:"随产线视觉质检项目联动交付少样本调优服务。", rd:"整理工业视觉微调流水线模板。" },
+  "大模型 API|4": { s:"rival", t:"营销图文批量生成", sub:"低价红海", margin:"低毛利易切换层", budget:"价格敏感型采购", play:"切换成本极低且毛利薄，控制定制投入不打纯价格战。", rd:"维持标准接口供给即可。" },
+  "大模型 API|5": { s:"rival", t:"客服语音转写问答", sub:"竞品存量", margin:"通用同质化层", budget:"历史存量合同", play:"不硬抢基础转写，向高门槛技师排障助手上移。", rd:"打通工单系统标准字段回填。" },
+
+  "算力与云底座|0": { s:"gap", t:"仿真测试弹性沙箱", sub:"待摸底", margin:"弹性算力层", budget:"按需启停资源", play:"随研发集群顺带切入轻量按时计费沙箱环境。", rd:"预置主流仿真环境镜像。" },
+  "算力与云底座|1": { s:"rival", t:"核心仿真训练集群", sub:"竞品主盘", margin:"重资产底座层", budget:"年度框架采购", play:"避开存量正面硬拼，切入新立项多模态清洗增量需求。", rd:"优化跨环境高速数据同步体验。" },
+  "算力与云底座|2": { s:"ours", t:"供应链数据存储底座", sub:"稳定续费", margin:"长期稳态留存层", budget:"多年期存储框架", play:"做好续费保障，借数据底座优势向上层单据核对应用延伸。", rd:"提供冷热分层存储降本方案。" },
+  "算力与云底座|3": { s:"ours", t:"工厂云边协同节点", sub:"标杆复制", margin:"软硬一体交付层", budget:"多基地分期扩建", play:"推进二期向多个外地生产基地横向复制。", rd:"缩短单厂边缘设备初始化工时。" },
+  "算力与云底座|4": { s:"rival", t:"终端应用弹性云", sub:"竞品在服", margin:"通用基础设施层", budget:"未到换约窗口", play:"迁移改造成本较高，仅在合同到期窗口前跟踪评估。", rd:"保持基础网关与数据库兼容。" },
+  "算力与云底座|5": { s:"gap", t:"海外备件预测算力", sub:"待摸底", margin:"出海新增节点", budget:"海外合规托管", play:"结合客户海外建厂节奏同步评估轻量化合规节点。", rd:"对齐东南亚与中东合规可用区。" }
+};
+
+let role = "pmo", activeKey = "Agent 应用|2";
+
+function renderPanorama(){
+  const g = document.getElementById("grid");
+  g.innerHTML = `<thead><tr><th></th>${STAGES.map(s=>`<th>${s}</th>`).join("")}</tr></thead><tbody>` +
+    LAYERS.map(ly => `<tr><th style="text-align:right;padding-right:6px;white-space:nowrap">${ly}</th>` + STAGES.map((_,idx)=>{
+      const k = `${ly}|${idx}`, c = CELLS[k];
+      return `<td><button class="cell ${c.s} ${k===activeKey?'active':''}" data-k="${k}"><b>${c.t}</b><small>${c.sub}</small></button></td>`;
+    }).join("") + `</tr>`).join("") + `</tbody>`;
+
+  g.querySelectorAll(".cell").forEach(b=>b.addEventListener("click",()=>{ activeKey=b.dataset.k; renderPanorama(); }));
+
+  const cur = CELLS[activeKey];
+  const [ly, sIdx] = activeKey.split("|");
+  const isDemo = role === "demo";
+
+  const badge = document.getElementById("roleBadge");
+  badge.className = "rls-pill " + (isDemo ? "demo" : "pmo");
+  badge.textContent = isDemo ? "当前身份：外部观摩账号（敏感商务字段已自动隐藏）" : "当前身份：内部管理账号（可查看商务与毛利层级）";
+
+  document.getElementById("detail").innerHTML = `
+    <div style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #efeee9">
+      <div style="font-size:11.5px;color:var(--primary);font-weight:700;margin-bottom:3px">${STAGES[sIdx]} × ${ly}</div>
+      <h3 class="serif" style="font-size:16px;color:var(--ink)">${cur.t}</h3>
+    </div>
+    <div class="fin-row"><span>采购形态</span>${isDemo ? '<span class="masked">观摩账号不可见</span>' : `<strong>${cur.budget}</strong>`}</div>
+    <div class="fin-row"><span>毛利与盈利层级</span>${isDemo ? '<span class="masked">观摩账号不可见</span>' : `<strong style="color:var(--ips-ours)">${cur.margin}</strong>`}</div>
+    ${isDemo ? '<p style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5">您当前使用的是观摩账号，只能查看公开汇总信息，系统运行正常；如需查看完整经营与毛利明细，请使用内部账号登录或联系管理员开通。</p>' : ''}
+    <div class="callout"><strong>商机推进策略</strong>${cur.play}</div>
+    <div class="callout rd"><strong>产研协作改进建议</strong>${cur.rd}</div>
+  `;
+}
+
+function renderShare(){
+  const sectors = [
+    { name:"高端制造与研发", base:"示例样本 120 家", bars:[{n:"本方云",p:34,c:"#2563eb",self:true},{n:"厂商 A",p:29,c:"#f59e0b"},{n:"厂商 B",p:21,c:"#4f46e5"},{n:"厂商 C",p:16,c:"#e11d48"}] },
+    { name:"生命科学与药械", base:"示例样本 95 家", bars:[{n:"本方云",p:28,c:"#2563eb",self:true},{n:"厂商 A",p:35,c:"#f59e0b"},{n:"厂商 D",p:22,c:"#0ea5e9"},{n:"厂商 B",p:15,c:"#4f46e5"}] },
+    { name:"高校与科研院所", base:"示例样本 140 家", bars:[{n:"本方云",p:38,c:"#2563eb",self:true},{n:"厂商 C",p:27,c:"#e11d48"},{n:"厂商 A",p:20,c:"#f59e0b"},{n:"厂商 D",p:15,c:"#0ea5e9"}] },
+    { name:"前沿 AI 创业生态", base:"示例样本 180 家", bars:[{n:"本方云",p:32,c:"#2563eb",self:true},{n:"厂商 B",p:31,c:"#4f46e5"},{n:"厂商 A",p:25,c:"#f59e0b"},{n:"厂商 D",p:12,c:"#0ea5e9"}] }
+  ];
+  document.getElementById("shareBars").innerHTML = sectors.map(sec=>`
+    <div class="ms-item">
+      <div class="ms-head"><strong>${sec.name}</strong><small>${sec.base}</small></div>
+      <div class="ms-bar">${sec.bars.map(b=>`<span style="width:${b.p}%;background:${b.c}" title="${b.n} ${b.p}%"></span>`).join("")}</div>
+      <div class="ms-pills">
+        ${sec.bars.slice(0,3).map(b=>`<span class="ms-pill" style="color:${b.c};border-color:${b.c}44;background:${b.c}12;${b.self?'font-weight:800':''}">${b.n} ${b.p}%</span>`).join("")}
+      </div>
+    </div>
+  `).join("");
+
+  const vals = Object.values(CELLS);
+  const nOurs = vals.filter(v=>v.s==="ours").length;
+  const nRival = vals.filter(v=>v.s==="rival").length;
+  const nGap = vals.filter(v=>v.s==="gap").length;
+  const tot = vals.length;
+  const C = 2 * Math.PI * 56;
+  const l1 = C*(nOurs/tot), l2 = C*(nRival/tot), l3 = C*(nGap/tot);
+  document.getElementById("donutBox").innerHTML = `
+    <svg class="donut-svg" viewBox="0 0 140 140">
+      <circle cx="70" cy="70" r="56" fill="none" stroke="#ecebe6" stroke-width="18"/>
+      <circle cx="70" cy="70" r="56" fill="none" stroke="#298261" stroke-width="18" stroke-dasharray="${l1} ${C}" transform="rotate(-90 70 70)"/>
+      <circle cx="70" cy="70" r="56" fill="none" stroke="#bd7a23" stroke-width="18" stroke-dasharray="${l2} ${C}" stroke-dashoffset="${-l1}" transform="rotate(-90 70 70)"/>
+      <circle cx="70" cy="70" r="56" fill="none" stroke="#af0f21" stroke-width="18" stroke-dasharray="${l3} ${C}" stroke-dashoffset="${-(l1+l2)}" transform="rotate(-90 70 70)"/>
+      <text x="70" y="66" text-anchor="middle" font-size="22" font-weight="800" fill="#18181b">18 格</text>
+      <text x="70" y="84" text-anchor="middle" font-size="11" fill="#63605b">覆盖状态</text>
+    </svg>
+    <div class="donut-legend">
+      <div class="dl-row"><span style="color:var(--ips-ours);font-weight:700">● 本方在服</span><strong>${nOurs} 格 (${Math.round(nOurs/tot*100)}%)</strong></div>
+      <div class="dl-row"><span style="color:var(--ips-rival);font-weight:700">● 竞品存量</span><strong>${nRival} 格 (${Math.round(nRival/tot*100)}%)</strong></div>
+      <div class="dl-row"><span style="color:var(--ips-gap);font-weight:700">● 空白高潜</span><strong>${nGap} 格 (${Math.round(nGap/tot*100)}%)</strong></div>
+    </div>
+  `;
+}
+
+document.querySelectorAll(".sb-btn").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".sb-btn").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  const v = b.dataset.view;
+  document.querySelectorAll(".view").forEach(vw=>vw.classList.toggle("active", vw.id==="view-"+v));
+}));
+document.querySelectorAll(".role-btn").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".role-btn").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");
+  role = b.dataset.role;
+  renderPanorama();
+}));
+
+renderPanorama();
+renderShare();
+</script>
+</body>
+</html>

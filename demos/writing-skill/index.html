@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zh-natural-writing-editor · 中文自然写作与审校台</title>
+<style>
+:root{
+  --bg:#f8f6f3;--card:#ffffff;--ink:#231e1a;--muted:#756e67;--line:#e4ddd5;
+  --accent:#166158;--accent-soft:#eaf6f4;--bad:#b42336;--bad-bg:#fdf1f2;--bad-bd:#efc3c9;
+  --good:#145c4b;--good-bg:#eef8f5;--good-bd:#aad6ca;--brand:#bc4d16;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-variant-numeric:tabular-nums}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:13.5px;line-height:1.65;
+  height:100vh;overflow-y:auto;
+}
+.serif{font-family:"Songti SC","STSong","Source Han Serif CN","Noto Serif SC",serif;font-weight:700}
+.topbar{
+  background:#171513;color:#f5f1ec;padding:14px 22px;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  border-bottom:1px solid #2e2925;
+}
+.topbar h1{font-size:17px}
+.topbar small{font-size:12px;color:#ada49b}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px}
+
+/* 95-Case Category Visual Distribution Bar */
+.dist-card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:13px 16px}
+.dist-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-size:12.5px}
+.dist-bar{display:flex;height:11px;border-radius:999px;overflow:hidden;background:#eee9e2}
+.dist-leg{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11.5px;color:var(--muted)}
+.dist-leg span{display:inline-flex;align-items:center;gap:5px}
+.dist-leg i{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{
+  border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:999px;
+  font-size:12.5px;cursor:pointer;font-weight:600;color:var(--muted);transition:all .15s;
+}
+.tab:hover{border-color:var(--ink);color:var(--ink)}
+.tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pane{border-radius:12px;padding:16px 18px;border:1px solid var(--line);background:#fff;position:relative}
+.pane.bad{background:var(--bad-bg);border-color:var(--bad-bd)}
+.pane.good{background:var(--good-bg);border-color:var(--good-bd)}
+.badge{font-size:11.5px;font-weight:800;letter-spacing:.03em;display:block;margin-bottom:8px}
+mark.del{background:rgba(180,35,54,.16);color:#8f1525;padding:1px 4px;border-radius:4px;text-decoration:line-through}
+mark.add{background:rgba(22,97,88,.14);color:#0f4d43;padding:1px 4px;border-radius:4px;font-weight:600}
+
+.why{
+  background:var(--card);border:1px solid var(--line);border-left:3.5px solid var(--brand);
+  border-radius:10px;padding:12px 16px;font-size:13px;color:#47413b;
+}
+
+.checker{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.chk-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+textarea{
+  width:100%;height:96px;border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;font:inherit;font-size:13px;background:#faf8f5;resize:none;
+}
+.preview-box{
+  height:96px;overflow-y:auto;border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;background:#fff;font-size:13px;line-height:1.6;
+}
+.chk-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap}
+.btn{background:var(--ink);color:#fff;border:0;padding:7px 16px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer}
+.btn:hover{background:var(--brand)}
+@media(max-width:800px){.compare,.chk-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1 class="serif">zh-natural-writing-editor · 中文自然写作审校工作台</h1>
+    <small>整理自 95 组真实改稿案例库（战略报告 / 权限说明 / 行业研究 / 伪口语纠偏）</small>
+  </div>
+  <span style="font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.1)">Skill v1.1 · 实时高亮排查</span>
+</header>
+
+<div class="wrap">
+  <div class="dist-card">
+    <div class="dist-head">
+      <strong>95 组负例类型分布（点击下方具体场景对照改写）</strong>
+      <span style="color:var(--muted)">核心原则：先补齐事实与对象，再修搭配和节奏</span>
+    </div>
+    <div class="dist-bar">
+      <span style="width:18%;background:#b42336" title="工程化黑话 18%"></span>
+      <span style="width:16%;background:#d97706" title="虚设对立与强推导 16%"></span>
+      <span style="width:15%;background:#bc4d16" title="伪口语与搭配异常 15%"></span>
+      <span style="width:14%;background:#3d6b8e" title="助手说教与免责 14%"></span>
+      <span style="width:19%;background:#5d4a7a" title="商业模板与机械金句 19%"></span>
+      <span style="width:18%;background:#166158" title="人物对白与边界例外 18%"></span>
+    </div>
+    <div class="dist-leg">
+      <span><i style="background:#b42336"></i>工程黑话 18%</span>
+      <span><i style="background:#d97706"></i>虚设对立/推导 16%</span>
+      <span><i style="background:#bc4d16"></i>伪口语/搭配错位 15%</span>
+      <span><i style="background:#3d6b8e"></i>助手说教/免责 14%</span>
+      <span><i style="background:#5d4a7a"></i>商业模板/金句 19%</span>
+      <span><i style="background:#166158"></i>对白与保留例外 18%</span>
+    </div>
+  </div>
+
+  <div class="tabs" id="caseTabs"></div>
+  <div class="compare" id="compareBox"></div>
+  <div class="why" id="whyBox"></div>
+
+  <div class="checker">
+    <strong style="font-size:13.5px">实时高亮排查：修改左侧中文，右侧立即标出高风险套话与伪口语信号</strong>
+    <div class="chk-grid">
+      <textarea id="inputTxt">本季度聚焦高价值客户经营，这不是一次简单的流程调整，而是通过培训宣讲为抓手，推动数据治理能力沉淀及权限协同闭环，说白了就是把数据捋顺了，全面释放业务侧效能。</textarea>
+      <div class="preview-box" id="hlPreview"></div>
+    </div>
+    <div class="chk-foot">
+      <div id="scanOut" style="font-size:12.5px"></div>
+      <button class="btn" id="scanBtn">重新扫描</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CASES = [
+  {
+    name:"重点客户经营 OKR",
+    bad:`本季度聚焦高价值客户经营，持续深化大客大单<mark class="del">精准控盘</mark>，构建经营过程<mark class="del">全链路协同机制</mark>，推动客户需求<mark class="del">有效承接</mark>和业务风险<mark class="del">前置收敛</mark>，进一步夯实<mark class="del">增长底座</mark>。`,
+    good:`<mark class="add">统一重点客户项目金额、合同阶段与预计回款的填报标准</mark>，减少行业团队与运营团队之间的数据口径差异；<mark class="add">每周核对一次重大商机进展</mark>，重点检查采购时间、资源到位时间与验收条件，出现变化及时更新预测并明确责任人。`,
+    why:"修订要点：把「控盘、承接、收敛、底座」全部还原成真实动作，写明统一了哪些字段、每周核对哪几项风险以及由谁负责。"
+  },
+  {
+    name:"系统观摩账号权限说明",
+    bad:`这是刻意的隔离，<mark class="del">不是故障</mark>。需要全量和完整信息，要用内部账号。当前权限受到<mark class="del">角色边界约束</mark>，如有疑问请联系管理员。`,
+    good:`您目前使用的是<mark class="add">观摩账号</mark>，只能查看系统中的部分数据；这是针对不同账号设置的访问权限，<mark class="add">系统本身运行正常</mark>。如需查看全部数据，请使用内部账号登录，或联系系统管理员申请开通。`,
+    why:"修订要点：去掉刻意制造反转的断句，完整交代用户当前账号类型、看不到部分数据的原因以及开通路径。"
+  },
+  {
+    name:"伪口语纠偏（专业汇报）",
+    bad:`这事儿<mark class="del">说白了</mark>就是把数据<mark class="del">给捋顺了</mark>，系统<mark class="del">给你兜个底</mark>，后面大家<mark class="del">心里就有数了</mark>。`,
+    good:`我们统一了<mark class="add">客户 ID 与订单金额口径</mark>，销售与财务可以据此核对同一笔订单的收入、回款和合同状态；上传失败时系统会<mark class="add">保留错误日志并允许重新提交</mark>。`,
+    why:"修订要点：避免为去掉黑话而走向轻佻的伪口语（「说白了、捋顺、兜个底」），专业场景下应平实准确地写出对象与机制。"
+  },
+  {
+    name:"行业公告避免强行升格",
+    bad:`某运营商近日发布采购公告，<mark class="del">标志着</mark>运营商已从传统云资源竞争<mark class="del">全面转向</mark> Agent 生态建设。<mark class="del">这不是</mark>一次普通的研发采购，<mark class="del">而是</mark>市场<mark class="del">范式重塑</mark>的前奏。`,
+    good:`该运营商已将自用 Agent 底座列入正式采购，当前重点集中在<mark class="add">底座研发与典型场景原型验证</mark>；公告<mark class="add">尚未披露最终中标厂商与实际调用规模</mark>，后续需跟踪成果是否进入生产系统。`,
+    why:"修订要点：单笔招标公告无法证明全行业「范式重塑」；保留已知采购范围，明确披露缺口，克制表达判断边界。"
+  }
+];
+
+let idx = 0;
+function renderCase(){
+  const tabs = document.getElementById("caseTabs");
+  tabs.innerHTML = CASES.map((c,i)=>`<button class="tab ${i===idx?'on':''}" data-i="${i}">${c.name}</button>`).join("");
+  tabs.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{ idx=Number(b.dataset.i); renderCase(); }));
+  const cur = CASES[idx];
+  document.getElementById("compareBox").innerHTML = `
+    <div class="pane bad"><span class="badge" style="color:var(--bad)">× 修改前（高风险套话 / 伪口语）</span><p>${cur.bad}</p></div>
+    <div class="pane good"><span class="badge" style="color:var(--good)">✓ 修改后（准确、克制的自然中文）</span><p>${cur.good}</p></div>
+  `;
+  document.getElementById("whyBox").textContent = cur.why;
+}
+
+const SIGNALS = ["不是","而是","抓手","赋能","闭环","承接","收敛","沉淀","底座","释放","范式","标志着","意味着","说白了","捋顺","兜个底"];
+function runScan(){
+  const raw = document.getElementById("inputTxt").value;
+  const esc = raw.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const hits = SIGNALS.filter(w => raw.includes(w));
+  let hl = esc;
+  hits.forEach(w => { hl = hl.split(w).join(`<mark class="del">${w}</mark>`); });
+  document.getElementById("hlPreview").innerHTML = hl || '<span style="color:#9a928a">在左侧输入文本即可实时标出复查位置…</span>';
+  document.getElementById("scanOut").innerHTML = hits.length
+    ? `<strong style="color:var(--bad)">标出 ${hits.length} 处复查信号：</strong>「${hits.join("、")}」——建议改写为具体的业务对象、动作与核实结果。`
+    : `<strong style="color:var(--good)">未命中常见套话或伪口语信号，表达比较干净。</strong>`;
+}
+
+document.getElementById("inputTxt").addEventListener("input", runScan);
+document.getElementById("scanBtn").addEventListener("click", runScan);
+renderCase();
+runScan();
+</script>
+</body>
+</html>
