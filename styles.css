@@ -1280,15 +1280,22 @@ img, video, canvas { display: block; max-width: 100%; }
 .viz-chip.is-hero { border-color: rgba(245, 87, 47, 0.55); background: rgba(245, 87, 47, 0.14); color: #ff7a57; }
 .viz-chip.is-hero:hover { background: #f5572f; border-color: #f5572f; color: #fff; }
 
-.scrolly-stage-frame .viz-sub {
+.mobile-inline-viz {
+  display: none;
+}
+
+.scrolly-stage-frame .viz-sub,
+.mobile-inline-viz .viz-sub {
   margin: 5px 0 11px;
   font-size: 11px;
   line-height: 1.5;
   color: #8f8e88;
 }
 
-.scrolly-stage-frame .viz-sub .u-hero { color: #f5572f; font-weight: 700; }
-.scrolly-stage-frame .viz-sub .u-ink { color: #d8d6ce; font-weight: 600; }
+.scrolly-stage-frame .viz-sub .u-hero,
+.mobile-inline-viz .viz-sub .u-hero { color: #f5572f; font-weight: 700; }
+.scrolly-stage-frame .viz-sub .u-ink,
+.mobile-inline-viz .viz-sub .u-ink { color: #d8d6ce; font-weight: 600; }
 
 .viz-filter-row { display: flex; align-items: center; gap: 6px; margin: -2px 0 10px; flex-wrap: wrap; }
 
@@ -2096,9 +2103,31 @@ img, video, canvas { display: block; max-width: 100%; }
   .scrolly-shell,
   .loupe-workbench,
   .editorial-spread { grid-template-columns: 1fr; }
-  .scrolly-sticky { position: static; order: -1; }
+  .scrolly-sticky { display: none; }
   .scrolly-steps { padding: 0; }
-  .scrolly-step { min-height: auto; opacity: 0.78; padding: 18px 0 22px 20px; }
+  .scrolly-step {
+    min-height: auto;
+    opacity: 1 !important;
+    cursor: default;
+    padding: 18px 0 30px 18px;
+    border-left-color: rgba(217, 74, 39, 0.32);
+  }
+  .scrolly-step::before {
+    background: var(--coral);
+    border-color: var(--coral);
+    top: 24px;
+  }
+  .scrolly-step-meta { color: var(--coral); }
+  .mobile-inline-viz {
+    display: block;
+    margin: 14px 0 16px;
+    background: #141413;
+    color: #f0efeb;
+    border-radius: 16px;
+    padding: 10px;
+    border: 1px solid #262521;
+    box-shadow: 0 14px 34px rgba(20, 20, 19, 0.14);
+  }
   .cover-metrics,
   .repo-strip { grid-template-columns: repeat(2, 1fr); }
   .habit-ledger,

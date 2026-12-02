@@ -617,9 +617,9 @@
       <svg class="viz-svg" viewBox="0 0 460 250">
         <circle cx="${cx}" cy="${cy}" r="${rIn - 6}" fill="none" stroke="#292824" stroke-width="0.75" stroke-dasharray="2 3"/>
         ${dialGroups}
-        <g id="b3-guess-needle"></g>
-        <text id="b3-c-val" x="${cx}" y="${cy + 3}" text-anchor="middle" fill="#F0EFEB" font-size="22" font-weight="800" class="mono">2,047</text>
-        <text id="b3-c-lbl" x="${cx}" y="${cy + 19}" text-anchor="middle" fill="#8F8E88" font-size="9.2">公开招标样本</text>
+        <g class="b3-guess-needle"></g>
+        <text class="b3-c-val mono" x="${cx}" y="${cy + 3}" text-anchor="middle" fill="#F0EFEB" font-size="22" font-weight="800">2,047</text>
+        <text class="b3-c-lbl" x="${cx}" y="${cy + 19}" text-anchor="middle" fill="#8F8E88" font-size="9.2">公开招标样本</text>
         <line x1="16" y1="224" x2="444" y2="224" stroke="#2A2925" stroke-width="0.75"/>
         <text x="230" y="241" text-anchor="middle" fill="#B4B2A9" font-size="9.8" font-weight="600">持续复购路径：私有基准出题 → 线上轨迹回收 → 同策略蒸馏（OPD）</text>
       </svg>`;
@@ -769,12 +769,12 @@
       ${preBeads}
       <circle cx="${peakX}" cy="${peakY}" r="4.5" fill="#1C1C1A" stroke="#F0EFEB" stroke-width="1.8"/>
       <path d="M 378 30 L 383 30 L 383 74 L 378 74" fill="none" stroke="#F5572F" stroke-width="1"/>
-      <text id="rsi-up-cnt" x="389" y="50" fill="#F5572F" font-size="11.5" font-weight="800" class="mono">5 条提升</text>
+      <text class="rsi-up-cnt mono" x="389" y="50" fill="#F5572F" font-size="11.5" font-weight="800">5 条提升</text>
       <text x="389" y="64" fill="#9E9C94" font-size="9" class="mono">22% · 继续优化</text>
       <path d="M 378 98 L 383 98 L 383 194 L 378 194" fill="none" stroke="#6E6D66" stroke-width="1"/>
-      <text id="rsi-dn-cnt" x="389" y="144" fill="#D6D4CC" font-size="11.5" font-weight="800" class="mono">18 条退化</text>
+      <text class="rsi-dn-cnt mono" x="389" y="144" fill="#D6D4CC" font-size="11.5" font-weight="800">18 条退化</text>
       <text x="389" y="158" fill="#85837C" font-size="9" class="mono">78% · 越改越差</text>`;
-    return `<svg class="viz-svg" viewBox="0 0 460 232">${axis}${downPaths}${upPaths}<g id="rsi-race-layer"></g></svg>`;
+    return `<svg class="viz-svg" viewBox="0 0 460 232">${axis}${downPaths}${upPaths}<g class="rsi-race-layer"></g></svg>`;
   }
 
   const THESIS_VIZ = {
@@ -796,54 +796,54 @@
   const scrollyStepsEl = document.getElementById("scrolly-steps");
   const scrollyStageEl = document.getElementById("scrolly-stage");
 
-  function renderScrollySteps() {
-    if (!scrollyStepsEl) return;
-    const lang = getLang();
-    scrollyStepsEl.innerHTML = BATTLE_ORDER.map((key) => {
-      const item = D.battles[key];
-      const bodyHtml = (lang === "zh" ? item.bodyZh : item.bodyEn)
-        .split(/\n\n+/)
-        .map((p) => `<p>${p}</p>`)
-        .join("");
-      return `
-        <article class="scrolly-step ${key === curBattle ? "is-active" : ""}" data-step-key="${key}" id="thesis-${key}">
-          <span class="scrolly-step-meta mono">${lang === "zh" ? item.metaZh : item.metaEn}</span>
-          <h3>${lang === "zh" ? item.titleZh : item.titleEn}</h3>
-          <div class="scrolly-step-body">${bodyHtml}</div>
-          <div class="scrolly-res">${item.resultZh}</div>
-        </article>`;
-    }).join("");
-
-    scrollyStepsEl.querySelectorAll(".scrolly-step").forEach((el) => {
-      el.addEventListener("click", () => {
-        const key = el.dataset.stepKey;
-        if (!key) return;
-        el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
-        if (curBattle !== key) {
-          curBattle = key;
-          curB6Filter = "all";
-          syncScrollyActiveClass();
-          renderBattle(true);
-        }
-      });
-    });
-  }
-
-  function syncScrollyActiveClass() {
-    scrollyStepsEl?.querySelectorAll(".scrolly-step").forEach((el) => {
-      el.classList.toggle("is-active", el.dataset.stepKey === curBattle);
-    });
+  function buildVizCardHtml(key, filterMode, guessVal, isInline = false) {
+    const viz = THESIS_VIZ[key];
+    if (!viz) return "";
+    const filterHtml = viz.filters
+      ? viz.filters.map((f) => `<button type="button" class="viz-chip mono ${filterMode === f.k ? "is-on" : ""}" data-viz-filter="${f.k}">${f.lbl}</button>`).join("")
+        + (viz.hasRunBtn ? `<button type="button" class="b6-run-btn viz-chip is-hero mono">▶ 现场跑 20 轮</button>` : "")
+      : "";
+    const guessHtml = viz.hasGuess
+      ? `<div class="viz-interact-bar">
+           <span>猜猜真正买业务应用的占比：</span>
+           <div style="display:flex;align-items:center;gap:8px">
+             <input class="b3-guess-slider" type="range" min="10" max="90" value="${guessVal}" />
+             <span class="b3-guess-val viz-guess-val mono">${guessVal}%</span>
+             <button class="b3-guess-check viz-chip is-hero mono" type="button">对比真相</button>
+           </div>
+         </div>`
+      : "";
+    return `
+      <div class="battle-viz-col">
+        <div>
+          <div class="viz-head">
+            <h4>${viz.title}</h4>
+            <div class="viz-controls"><button class="viz-replay viz-chip mono" type="button" title="重播图表动效">↻</button></div>
+          </div>
+          <p class="viz-sub">${viz.sub}</p>
+          ${filterHtml ? `<div class="viz-filter-row">${filterHtml}</div>` : ""}
+          ${guessHtml}
+        </div>
+        <div class="viz-stage">${viz.build(filterMode)}</div>
+        <div>
+          <div class="viz-readout">${viz.defaultReadout}</div>
+          <div class="viz-source mono"><span>${viz.source}</span><span>${isInline ? "TAP TO INSPECT" : "DRAG DIAL OR SCROLL"}</span></div>
+        </div>
+      </div>`;
   }
 
   /* Live 23-Particle Animated RSI Race along real SVG Bezier curves! */
-  function launchRsiParticleRace() {
+  function launchRsiParticleRace(targetHost) {
     cancelAnimationFrame(rsiRaceRaf);
-    const svg = scrollyStageEl?.querySelector(".viz-svg");
-    const layer = svg?.querySelector("#rsi-race-layer");
+    const host =
+      targetHost ||
+      (innerWidth <= 1024 ? document.querySelector('[data-inline-viz="b6"]') : scrollyStageEl);
+    const svg = host?.querySelector(".viz-svg");
+    const layer = svg?.querySelector(".rsi-race-layer");
     const paths = [...(svg?.querySelectorAll("path.rsi-track") || [])];
-    const upLbl = svg?.querySelector("#rsi-up-cnt");
-    const dnLbl = svg?.querySelector("#rsi-dn-cnt");
-    const rd = scrollyStageEl?.querySelector("#viz-readout");
+    const upLbl = svg?.querySelector(".rsi-up-cnt");
+    const dnLbl = svg?.querySelector(".rsi-dn-cnt");
+    const rd = host?.querySelector(".viz-readout");
     if (!layer || !paths.length) return;
 
     layer.innerHTML = "";
@@ -895,13 +895,14 @@
     rsiRaceRaf = requestAnimationFrame(frame);
   }
 
-  function bindVizInteractions(viz) {
-    if (!scrollyStageEl) return;
-    const svg = scrollyStageEl.querySelector(".viz-svg");
-    const readoutEl = scrollyStageEl.querySelector("#viz-readout");
-    const items = [...scrollyStageEl.querySelectorAll(".viz-svg .lc-item")];
-    const b3Val = scrollyStageEl.querySelector("#b3-c-val");
-    const b3Lbl = scrollyStageEl.querySelector("#b3-c-lbl");
+  function bindVizCardInteractions(containerEl, key, rerenderFn) {
+    const viz = THESIS_VIZ[key];
+    if (!containerEl || !viz) return;
+    const svg = containerEl.querySelector(".viz-svg");
+    const readoutEl = containerEl.querySelector(".viz-readout");
+    const items = [...containerEl.querySelectorAll(".viz-svg .lc-item")];
+    const b3Val = containerEl.querySelector(".b3-c-val");
+    const b3Lbl = containerEl.querySelector(".b3-c-lbl");
 
     items.forEach((g) => {
       const inspectItem = () => {
@@ -934,7 +935,146 @@
       }
     });
 
-    /* Tactile Drag-to-Scrub Notched Dial Bar */
+    containerEl.querySelector(".viz-replay")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      playTick("click");
+      rerenderFn();
+    });
+
+    containerEl.querySelectorAll("[data-viz-filter]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        playTick("click");
+        curB6Filter = btn.dataset.vizFilter;
+        rerenderFn();
+      });
+    });
+
+    containerEl.querySelector(".b6-run-btn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      playTick("toggle");
+      if (curB6Filter !== "all") {
+        curB6Filter = "all";
+        rerenderFn();
+      }
+      launchRsiParticleRace(containerEl);
+    });
+
+    const guessSlider = containerEl.querySelector(".b3-guess-slider");
+    const guessValEl = containerEl.querySelector(".b3-guess-val");
+    const guessBtn = containerEl.querySelector(".b3-guess-check");
+    guessSlider?.addEventListener("input", (e) => {
+      curB3Guess = Number(e.target.value);
+      if (guessValEl) guessValEl.textContent = `${curB3Guess}%`;
+    });
+    guessBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      playTick("toggle");
+      const diff = +(curB3Guess - 39.6).toFixed(1);
+      const absDiff = Math.abs(diff);
+      const msg =
+        absDiff <= 5
+          ? `<strong class="r-accent">直觉很准（猜 ${curB3Guess}% vs 真实 39.6%）</strong>误差不到 5 个百分点——你大概也在一线核对过真实招标公告。`
+          : diff > 0
+          ? `<strong class="r-accent">高估了 ${absDiff} 个百分点（猜 ${curB3Guess}% vs 真实 39.6%）</strong>行业里常把高校实训室（15.2%）和底层平台（23.6%）也算进了应用。`
+          : `<strong class="r-accent">比真实略保守（猜 ${curB3Guess}% vs 真实 39.6%）</strong>真正买业务产出的约占四成（810 项），集中于高频、可跨网点复制的场景。`;
+      if (readoutEl) readoutEl.innerHTML = msg;
+      const needleHost = svg?.querySelector(".b3-guess-needle");
+      if (needleHost) {
+        const deg = -90 + curB3Guess * 3.6;
+        const [x1, y1] = pol(230, 114, 48, deg);
+        const [x2, y2] = pol(230, 114, 86, deg);
+        needleHost.innerHTML = `
+          <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 2"/>
+          <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.5" fill="#fff" stroke="#F5572F" stroke-width="1.6"/>
+        `;
+      }
+      const appArc = items[0];
+      if (svg && appArc) {
+        svg.classList.add("has-focus");
+        items.forEach((x) => x.classList.toggle("is-hl", x === appArc));
+        if (b3Val) { b3Val.textContent = "39.6%"; b3Val.setAttribute("fill", "#F5572F"); }
+        if (b3Lbl) b3Lbl.textContent = `你的猜测 ${curB3Guess}%`;
+      }
+    });
+  }
+
+  function renderInlineMobileViz(slotEl, key) {
+    if (!slotEl || !THESIS_VIZ[key]) return;
+    slotEl.innerHTML = buildVizCardHtml(key, key === "b6" ? curB6Filter : "all", curB3Guess, true);
+    bindVizCardInteractions(slotEl, key, () => renderInlineMobileViz(slotEl, key));
+  }
+
+  function renderScrollySteps() {
+    if (!scrollyStepsEl) return;
+    const lang = getLang();
+    scrollyStepsEl.innerHTML = BATTLE_ORDER.map((key) => {
+      const item = D.battles[key];
+      const bodyHtml = (lang === "zh" ? item.bodyZh : item.bodyEn)
+        .split(/\n\n+/)
+        .map((p) => `<p>${p}</p>`)
+        .join("");
+      return `
+        <article class="scrolly-step ${key === curBattle ? "is-active" : ""}" data-step-key="${key}" id="thesis-${key}">
+          <span class="scrolly-step-meta mono">${lang === "zh" ? item.metaZh : item.metaEn}</span>
+          <h3>${lang === "zh" ? item.titleZh : item.titleEn}</h3>
+          <div class="mobile-inline-viz" data-inline-viz="${key}"></div>
+          <div class="scrolly-step-body">${bodyHtml}</div>
+          <div class="scrolly-res">${item.resultZh}</div>
+        </article>`;
+    }).join("");
+
+    scrollyStepsEl.querySelectorAll(".mobile-inline-viz[data-inline-viz]").forEach((slot) => {
+      const key = slot.dataset.inlineViz;
+      renderInlineMobileViz(slot, key);
+      slot.addEventListener("click", (e) => e.stopPropagation());
+    });
+
+    scrollyStepsEl.querySelectorAll(".scrolly-step").forEach((el) => {
+      el.addEventListener("click", () => {
+        if (innerWidth <= 1024) return;
+        const key = el.dataset.stepKey;
+        if (!key) return;
+        el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+        if (curBattle !== key) {
+          curBattle = key;
+          curB6Filter = "all";
+          syncScrollyActiveClass();
+          renderBattle(true);
+        }
+      });
+    });
+  }
+
+  function syncScrollyActiveClass() {
+    scrollyStepsEl?.querySelectorAll(".scrolly-step").forEach((el) => {
+      el.classList.toggle("is-active", el.dataset.stepKey === curBattle);
+    });
+  }
+
+  function renderBattle(withStepTick = false) {
+    cancelAnimationFrame(rsiRaceRaf);
+    const viz = THESIS_VIZ[curBattle];
+    if (!viz || !scrollyStageEl) return;
+    if (withStepTick) playTick("step");
+    const idx = BATTLE_ORDER.indexOf(curBattle);
+    const activeNotch = idx * 6;
+    const notchesHtml = Array.from({ length: 31 }, (_, i) => {
+      const isStop = i % 6 === 0;
+      const isAct = i === activeNotch;
+      return `<i class="scrub-notch ${isStop ? "is-stop" : ""} ${isAct ? "is-active" : ""}"></i>`;
+    }).join("");
+    const pillsHtml = BATTLE_ORDER.map((k, i) =>
+      `<button type="button" class="stage-pill mono ${k === curBattle ? "is-on" : ""}" data-jump-key="${k}">0${i + 1}</button>`
+    ).join("");
+    scrollyStageEl.innerHTML = `
+      <div class="scrub-bar">
+        <div class="stage-pills" role="tablist" aria-label="六篇专题快速跳转">${pillsHtml}</div>
+        <div id="scrub-track" class="scrub-track" title="左右拖动拨盘快速切换 01–06">${notchesHtml}</div>
+      </div>
+      ${buildVizCardHtml(curBattle, curB6Filter, curB3Guess, false)}`;
+
+    /* Tactile Drag-to-Scrub Notched Dial Bar (Desktop) */
     const scrubTrack = scrollyStageEl.querySelector("#scrub-track");
     if (scrubTrack) {
       let scrubbing = false;
@@ -961,127 +1101,15 @@
       scrubTrack.addEventListener("pointerup", () => { scrubbing = false; });
       scrubTrack.addEventListener("pointercancel", () => { scrubbing = false; });
     }
-
     scrollyStageEl.querySelectorAll(".stage-pill[data-jump-key]").forEach((pill) => {
       pill.addEventListener("click", () => jumpToThesis(pill.dataset.jumpKey));
     });
 
-    scrollyStageEl.querySelector("#viz-replay")?.addEventListener("click", () => {
-      playTick("click");
-      renderBattle(false);
-    });
-
-    scrollyStageEl.querySelectorAll("[data-viz-filter]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        playTick("click");
-        curB6Filter = btn.dataset.vizFilter;
-        renderBattle(false);
-      });
-    });
-
-    scrollyStageEl.querySelector("#b6-run-btn")?.addEventListener("click", () => {
-      playTick("toggle");
-      if (curB6Filter !== "all") {
-        curB6Filter = "all";
-        renderBattle(false);
-      }
-      launchRsiParticleRace();
-    });
-
-    const guessSlider = scrollyStageEl.querySelector("#b3-guess-slider");
-    const guessValEl = scrollyStageEl.querySelector("#b3-guess-val");
-    const guessBtn = scrollyStageEl.querySelector("#b3-guess-check");
-    guessSlider?.addEventListener("input", (e) => {
-      curB3Guess = Number(e.target.value);
-      if (guessValEl) guessValEl.textContent = `${curB3Guess}%`;
-    });
-    guessBtn?.addEventListener("click", () => {
-      playTick("toggle");
-      const diff = +(curB3Guess - 39.6).toFixed(1);
-      const absDiff = Math.abs(diff);
-      const msg =
-        absDiff <= 5
-          ? `<strong class="r-accent">直觉很准（猜 ${curB3Guess}% vs 真实 39.6%）</strong>误差不到 5 个百分点——你大概也在一线核对过真实招标公告。`
-          : diff > 0
-          ? `<strong class="r-accent">高估了 ${absDiff} 个百分点（猜 ${curB3Guess}% vs 真实 39.6%）</strong>行业里常把高校实训室（15.2%）和底层平台（23.6%）也算进了应用。`
-          : `<strong class="r-accent">比真实略保守（猜 ${curB3Guess}% vs 真实 39.6%）</strong>真正买业务产出的约占四成（810 项），集中于高频、可跨网点复制的场景。`;
-      if (readoutEl) readoutEl.innerHTML = msg;
-      /* Draw physical guess needle directly onto the 100-tick radial dial! */
-      const needleHost = svg?.querySelector("#b3-guess-needle");
-      if (needleHost) {
-        const deg = -90 + curB3Guess * 3.6;
-        const [x1, y1] = pol(230, 114, 48, deg);
-        const [x2, y2] = pol(230, 114, 86, deg);
-        needleHost.innerHTML = `
-          <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 2"/>
-          <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.5" fill="#fff" stroke="#F5572F" stroke-width="1.6"/>
-        `;
-      }
-      const appArc = items[0];
-      if (svg && appArc) {
-        svg.classList.add("has-focus");
-        items.forEach((x) => x.classList.toggle("is-hl", x === appArc));
-        if (b3Val) { b3Val.textContent = "39.6%"; b3Val.setAttribute("fill", "#F5572F"); }
-        if (b3Lbl) b3Lbl.textContent = `你的猜测 ${curB3Guess}%`;
-      }
-    });
-  }
-
-  function renderBattle(withStepTick = false) {
-    cancelAnimationFrame(rsiRaceRaf);
-    const viz = THESIS_VIZ[curBattle];
-    if (!viz || !scrollyStageEl) return;
-    if (withStepTick) playTick("step");
-    const idx = BATTLE_ORDER.indexOf(curBattle);
-    const activeNotch = idx * 6;
-    const notchesHtml = Array.from({ length: 31 }, (_, i) => {
-      const isStop = i % 6 === 0;
-      const isAct = i === activeNotch;
-      return `<i class="scrub-notch ${isStop ? "is-stop" : ""} ${isAct ? "is-active" : ""}"></i>`;
-    }).join("");
-    const pillsHtml = BATTLE_ORDER.map((k, i) =>
-      `<button type="button" class="stage-pill mono ${k === curBattle ? "is-on" : ""}" data-jump-key="${k}">0${i + 1}</button>`
-    ).join("");
-    const filterHtml = viz.filters
-      ? viz.filters.map((f) => `<button type="button" class="viz-chip mono ${curB6Filter === f.k ? "is-on" : ""}" data-viz-filter="${f.k}">${f.lbl}</button>`).join("")
-        + (viz.hasRunBtn ? `<button id="b6-run-btn" type="button" class="viz-chip is-hero mono">▶ 现场跑 20 轮</button>` : "")
-      : "";
-    const guessHtml = viz.hasGuess
-      ? `<div class="viz-interact-bar">
-           <span>猜猜真正买业务应用的占比：</span>
-           <div style="display:flex;align-items:center;gap:8px">
-             <input id="b3-guess-slider" type="range" min="10" max="90" value="${curB3Guess}" />
-             <span id="b3-guess-val" class="viz-guess-val mono">${curB3Guess}%</span>
-             <button id="b3-guess-check" class="viz-chip is-hero mono" type="button">对比真相</button>
-           </div>
-         </div>`
-      : "";
-    scrollyStageEl.innerHTML = `
-      <div class="scrub-bar">
-        <div class="stage-pills" role="tablist" aria-label="六篇专题快速跳转">${pillsHtml}</div>
-        <div id="scrub-track" class="scrub-track" title="左右拖动拨盘快速切换 01–06">${notchesHtml}</div>
-      </div>
-      <div class="battle-viz-col">
-        <div>
-          <div class="viz-head">
-            <h4>${viz.title}</h4>
-            <div class="viz-controls"><button id="viz-replay" class="viz-chip mono" type="button" title="重播图表动效">↻</button></div>
-          </div>
-          <p class="viz-sub">${viz.sub}</p>
-          ${filterHtml ? `<div class="viz-filter-row">${filterHtml}</div>` : ""}
-          ${guessHtml}
-        </div>
-        <div class="viz-stage">${viz.build(curB6Filter)}</div>
-        <div>
-          <div id="viz-readout" class="viz-readout">${viz.defaultReadout}</div>
-          <div class="viz-source mono"><span>${viz.source}</span><span>DRAG DIAL OR SCROLL</span></div>
-        </div>
-      </div>`;
-    bindVizInteractions(viz);
+    bindVizCardInteractions(scrollyStageEl, curBattle, () => renderBattle(false));
   }
 
   updateScrollyFromViewport = () => {
-    if (!scrollyStepsEl) return;
+    if (!scrollyStepsEl || innerWidth <= 1024) return;
     if (performance.now() < scrollyLockUntil) return;
     const sec = document.getElementById("battles");
     if (sec) {
