@@ -10,24 +10,19 @@
     />
     <link rel="stylesheet" href="./styles.css" />
   </head>
-  <body data-view="desk">
+  <body>
     <!-- =========================================================
-         PERSISTENT MINIMAL CORNER HUD (RAUNO FREIBERG STYLE)
-         Zero clunky top bar on the 3D desk; crisp corner telemetry
+         PERSISTENT MINIMAL TOP HUD + RAUNO SCROLL RULER
          ========================================================= -->
     <header class="corner-hud" id="corner-hud">
       <div class="hud-tl">
         <span class="hud-clock mono"><i class="live-dot"></i><span id="live-clock">--:--:--</span> · BEIJING</span>
-        <div class="mode-pill" role="group" aria-label="浏览模式切换">
-          <button class="mode-btn is-on" type="button" data-view-mode="desk">3D 工作台</button>
-          <button class="mode-btn" type="button" data-view-mode="essay">通读专栏</button>
-        </div>
       </div>
 
       <div id="scroll-ruler" class="scroll-ruler" aria-hidden="true"></div>
 
       <div class="hud-tr">
-        <button class="hud-brand" type="button" data-open-studio="about">
+        <button class="hud-brand" type="button" data-scroll-to="desk">
           <i class="brand-tri" aria-hidden="true"></i>
           <span class="mono">LAUREN PAN · 潘雅欣</span>
         </button>
@@ -36,30 +31,17 @@
       </div>
     </header>
 
-    <div class="hud-bl mono" id="hud-bl">
-      <span id="live-vp">1440×900</span>
-      <span class="hud-sep">·</span>
-      <span id="pan-coords">DRAG DESK TO EXPLORE</span>
-    </div>
-
-    <div class="hud-br mono" id="hud-br">
-      <button id="reset-desk-btn" class="hud-reset" type="button">↺ 重置视角</button>
-      <span class="hud-sign">AI STRATEGY &amp; TOOLS · 2026</span>
-    </div>
-
     <!-- =========================================================
-         LAYER 1: TRUE 3D ISOMETRIC ARCHITECTURAL DRAFTING TABLE
-         Drag to pan with spring physics · Click floor for ripple ·
-         Click any 3D elevated artifact to morph into its Studio
+         00A. HERO: TRUE 3D ISOMETRIC ARCHITECTURAL DRAFTING TABLE
+         Drag to pan · Press 3-7-9 keys · Click any artifact OR
+         simply scroll straight down to read every chapter seamlessly!
          ========================================================= -->
-    <section id="desk-world" class="desk-world" aria-label="交互式 3D 空间工作台">
+    <section id="desk-world" class="desk-world" data-group="desk" aria-label="交互式 3D 空间工作台">
       <div class="desk-camera" id="desk-camera">
         <div class="iso-plane" id="iso-plane">
-          <!-- Architectural + crosshair floor extends far beyond viewport for seamless panning -->
           <div class="iso-grid-floor" aria-hidden="true"></div>
           <div class="iso-ripple-layer" id="iso-ripple-layer" aria-hidden="true"></div>
 
-          <!-- Centerpiece: Monumental Staggered Isometric Typography (Tribute to Rauno) -->
           <div class="iso-hero-type" aria-hidden="true">
             <div class="iso-word-row row-top">
               <span>L</span><span>A</span><i class="iso-accent-sq"></i><span>U</span>
@@ -69,14 +51,11 @@
             </div>
             <div class="iso-floor-sub mono">
               <span>潘雅欣 · AI 商业化 · 行业研究 · 自研工具</span>
-              <small>CLICK ANY ARTIFACT · DRAG TO PAN · PRESS ⌘K</small>
+              <small>SCROLL DOWN TO READ · DRAG TO PAN · CLICK ANY ARTIFACT</small>
             </div>
           </div>
 
-          <!-- 6 ELEVATED PHYSICAL 3D ARTIFACTS FLOATING ABOVE THE ISOMETRIC PLANE -->
-
-          <!-- Artifact 00 (Top-Left): Architectural Spec Press Pass · About & Bio -->
-          <article class="iso-artifact art-about" data-open-studio="about" tabindex="0" role="button" aria-label="打开个人简介与人话黑话切换">
+          <article class="iso-artifact art-about" data-scroll-to="about" tabindex="0" role="button" aria-label="跳到个人简介与人话黑话切换">
             <div class="art-body art-paper-slab">
               <div class="art-top-row">
                 <span class="mono art-idx">00 · PROFILE</span>
@@ -90,13 +69,12 @@
               </div>
               <div class="art-foot mono">
                 <span>AI 应用先锋奖 &lt;0.2%</span>
-                <em>打开简介 ↗</em>
+                <em>往下阅读 ↓</em>
               </div>
             </div>
           </article>
 
-          <!-- Artifact 01 (Top-Center): Matte Charcoal Lupi Dial Slab · 6 Research Theses -->
-          <article class="iso-artifact art-research" data-open-studio="battles" tabindex="0" role="button" aria-label="打开六篇一线研究与 Lupi 图谱">
+          <article class="iso-artifact art-research" data-scroll-to="battles" tabindex="0" role="button" aria-label="跳到六篇一线研究与 Lupi 图谱">
             <div class="art-body art-dark-slab">
               <div class="art-top-row">
                 <span class="mono art-idx">01 · SCROLLYTELLING</span>
@@ -116,13 +94,12 @@
               </div>
               <div class="art-foot mono">
                 <span>LUPI EDITORIAL + LIVE SIM</span>
-                <em>进入专栏 ↗</em>
+                <em>直达专栏 ↓</em>
               </div>
             </div>
           </article>
 
-          <!-- Artifact 02 (Top-Right): Real Tactile 3-7-9 Mechanical Keycap Pad -->
-          <article class="iso-artifact art-mind" data-open-studio="infinite" tabindex="0" role="button" aria-label="打开工作习惯与 3-7-9 验真机">
+          <article class="iso-artifact art-mind" data-scroll-to="infinite" tabindex="0" role="button" aria-label="跳到工作习惯与 3-7-9 验真机">
             <div class="art-body art-paper-slab">
               <div class="art-top-row">
                 <span class="mono art-idx">02 · 3-7-9 CONTROL LAB</span>
@@ -135,13 +112,12 @@
               </div>
               <div class="art-foot mono">
                 <span>心理 · 会计 · 写代码</span>
-                <em>完整实验 ↗</em>
+                <em>完整实验 ↓</em>
               </div>
             </div>
           </article>
 
-          <!-- Artifact 03 (Bottom-Left): Matte Charcoal Terminal Screen · GitHub 3 Repos -->
-          <article class="iso-artifact art-code" data-open-studio="engineering" tabindex="0" role="button" aria-label="打开 GitHub 三个仓库与数据流水线">
+          <article class="iso-artifact art-code" data-scroll-to="engineering" tabindex="0" role="button" aria-label="跳到 GitHub 三个仓库与数据流水线">
             <div class="art-body art-dark-slab">
               <div class="art-win-bar">
                 <i></i><i></i><i></i>
@@ -157,13 +133,12 @@
               </div>
               <div class="art-foot mono">
                 <span>03 · GITHUB &amp; PIPELINE</span>
-                <em>查看系统 ↗</em>
+                <em>查看系统 ↓</em>
               </div>
             </div>
           </article>
 
-          <!-- Artifact 04 (Bottom-Right): Open Physical Robotics Artbook · 135 Plates + X-Ray Loupe -->
-          <article class="iso-artifact art-atlas" data-open-studio="atlas" tabindex="0" role="button" aria-label="打开具身智能 135 幅图解与 X-Ray 透视镜">
+          <article class="iso-artifact art-atlas" data-scroll-to="atlas" tabindex="0" role="button" aria-label="跳到具身智能 135 幅图解与 X-Ray 透视镜">
             <div class="art-body art-book-slab">
               <div class="book-left">
                 <span class="mono art-idx">04 · 135 PLATES</span>
@@ -179,8 +154,7 @@
             </div>
           </article>
 
-          <!-- Artifact 05 (Mid-Right): Floating Live App Workbench Deck -->
-          <article class="iso-artifact art-apps" data-open-studio="apps" tabindex="0" role="button" aria-label="打开四套在线交互体验系统">
+          <article class="iso-artifact art-apps" data-scroll-to="apps" tabindex="0" role="button" aria-label="跳到四套在线交互体验系统">
             <div class="art-body art-paper-slab">
               <div class="art-top-row">
                 <span class="mono art-idx">05 · LIVE WORKBENCH</span>
@@ -195,34 +169,34 @@
               </ul>
               <div class="art-foot mono">
                 <span>LIVE INTERACTIVE DEMOS</span>
-                <em>直接上手 ↗</em>
+                <em>直接上手 ↓</em>
               </div>
             </div>
           </article>
         </div>
       </div>
 
-      <!-- Subtle floating intro strip on mobile/narrow viewports -->
+      <div class="hud-bl mono" id="hud-bl">
+        <span id="live-vp">1440×900</span>
+        <span class="hud-sep">·</span>
+        <span id="pan-coords">DRAG DESK TO EXPLORE</span>
+      </div>
+
+      <div class="hud-br mono" id="hud-br">
+        <button id="reset-desk-btn" class="hud-reset" type="button">↺ 重置视角</button>
+        <button class="scroll-cue mono" type="button" data-scroll-to="about">↓ 向下滚动连续浏览</button>
+      </div>
+
       <div class="mobile-desk-hint mono">
-        点击任意卡片进入交互工作台，或右上角切「通读专栏」
+        直接往下滑浏览全部内容，或点任意卡片直达
       </div>
     </section>
 
     <!-- =========================================================
-         LAYER 2: FULL-CRAFT INTERACTIVE STUDIO SHEETS
-         In Desk mode: active Studio opens as a smooth full-viewport sheet.
-         In Essay mode: all 6 Studios flow cleanly top-to-bottom.
+         CONTINUOUS VERTICAL STORY FLOW (00 → 01 → 02 → 03 → 04 → 05)
+         No modal traps — just scroll smoothly all the way down!
          ========================================================= -->
-    <main id="studio-layer" class="studio-layer" aria-live="polite">
-      <!-- Studio Top Bar (Visible when a Studio Sheet is open in Desk Mode) -->
-      <div class="studio-chrome" id="studio-chrome">
-        <button class="chrome-back mono" id="studio-back-btn" type="button">← 返回 3D 桌面 <kbd>ESC</kbd></button>
-        <div class="chrome-title mono" id="studio-chrome-title">01 / SCROLLYTELLING · FRONTIER AI RESEARCH</div>
-        <div class="chrome-nav">
-          <button class="chrome-step mono" id="studio-prev-btn" type="button">← 上一章</button>
-          <button class="chrome-step mono" id="studio-next-btn" type="button">下一章 →</button>
-        </div>
-      </div>
+    <main id="studio-layer" class="studio-layer">
 
       <!-- -------------------------------------------------------
            STUDIO 00: ABOUT, HUMAN/JARGON TRANSLATOR & METRICS
@@ -311,7 +285,7 @@
             <button id="copy-email-btn" class="pill-outline" type="button">
               <span data-zh>复制邮箱</span><span data-en>Copy Email</span>
             </button>
-            <button class="pill-outline" type="button" data-open-studio="battles">去看 6 篇专题研究 →</button>
+            <button class="pill-outline" type="button" data-scroll-to="battles">去看 6 篇专题研究 ↓</button>
           </div>
         </div>
       </section>
@@ -682,11 +656,16 @@
             可以按赛道筛选、拖滑块重算排序，也可以点左侧切换到暖色羊皮纸关系图谱和赛道分布图。
           </p>
 
-          <div id="centered-demo-stage" class="centered-demo-stage is-active">
+          <div id="centered-demo-stage" class="centered-demo-stage">
             <iframe id="live-app-iframe" src="./demos/growth-os/index.html" title="在线交互应用演示"></iframe>
+            <button id="demo-gate-btn" class="demo-gate" type="button">
+              <span>点击进入窗口体验 · CLICK TO INTERACT</span>
+              <small>避免滚动页面时被窗口抢走滚轮，按 ESC 退回页面滚动</small>
+            </button>
           </div>
 
           <div class="demo-toolbar-bottom">
+            <button id="unlock-demo-btn" class="pill-outline" type="button">进入窗口体验</button>
             <a id="open-new-tab" class="btn-solid" href="./demos/growth-os/index.html" target="_blank" rel="noopener">
               新窗口全屏打开 ↗
             </a>
@@ -694,7 +673,7 @@
         </div>
       </section>
 
-      <!-- Essay Mode Footer -->
+      <!-- Footer -->
       <footer class="site-footer">
         <div class="studio-container">
           <h3 data-zh>潘雅欣 Lauren Pan · 欢迎聊聊 AI 商业化、行业研究，或者你也在做的有意思的小工具</h3>
@@ -703,7 +682,7 @@
           <p data-en>Beijing | Employer, vendor, and enterprise specifics are de-identified; interactive demos run on synthetic samples</p>
           <div class="footer-btns">
             <a class="btn-solid mono" href="mailto:parispan97@163.com">parispan97@163.com ↗</a>
-            <button class="pill-outline" type="button" data-view-mode="desk">返回 3D 空间工作台 ↑</button>
+            <button class="pill-outline" type="button" data-scroll-to="desk">回到顶部 3D 工作台 ↑</button>
           </div>
         </div>
       </footer>

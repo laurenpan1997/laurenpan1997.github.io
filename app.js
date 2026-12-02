@@ -73,129 +73,57 @@
   }
 
   /* =========================================================================
-     1. VIEW & STUDIO ROUTER (3D ISOMETRIC DESK ↔ STUDIOS ↔ ESSAY MODE)
+     1. CONTINUOUS SCROLL NAVIGATION + AUTO-INVERTING HUD & DOCK
      ========================================================================= */
-  const STUDIO_ORDER = ["about", "battles", "infinite", "engineering", "atlas", "apps"];
-  const STUDIO_TITLES = {
-    about:       "00 / PROFILE · VOICE TRANSLATOR & METRICS",
-    battles:     "01 / SCROLLYTELLING · 6 FRONTIER AI THESES",
-    infinite:    "02 / HOW I WORK · ORBITAL MODEL & 3-7-9 LAB",
-    engineering: "03 / GITHUB REPOS · 7-GATE INTELLIGENCE PIPELINE",
-    atlas:       "04 / 135 ROBOTICS PLATES · OPTICAL X-RAY LOUPE",
-    apps:        "05 / FOUR LIVE INTERACTIVE WORKBENCHES"
+  const SECTION_IDS = {
+    desk:        "desk-world",
+    about:       "about",
+    battles:     "battles",
+    infinite:    "infinite",
+    engineering: "engineering",
+    atlas:       "atlas",
+    apps:        "live-apps"
   };
-
-  let curViewMode = "desk"; // "desk" | "essay"
-  let activeStudio = null;  // null (on 3D desk) | one of STUDIO_ORDER
 
   const hudEl = document.getElementById("corner-hud");
   const dockEl = document.getElementById("rauno-dock");
-  const studioLayer = document.getElementById("studio-layer");
-  const chromeTitle = document.getElementById("studio-chrome-title");
   const dockItems = [...document.querySelectorAll("#rauno-dock .dock-item[data-dock]")];
-  const modeBtns = [...document.querySelectorAll("[data-view-mode]")];
-  const studioPanels = [...document.querySelectorAll(".studio-panel[data-studio]")];
+  const trackedGroups = [...document.querySelectorAll("[data-group]")];
 
   function syncThemeAndDock(groupKey) {
     const isDark = groupKey === "engineering";
     hudEl?.classList.toggle("on-dark", isDark);
+    hudEl?.classList.toggle("is-scrolled", scrollY > 40 && !isDark);
     dockEl?.classList.toggle("on-dark", isDark);
-    studioLayer?.classList.toggle("is-dark-studio", isDark);
     dockItems.forEach((item) => {
       item.classList.toggle("is-active", item.dataset.dock === groupKey);
     });
   }
 
-  function openStudio(key) {
-    if (!STUDIO_ORDER.includes(key)) return;
+  function scrollToSection(key) {
+    const id = SECTION_IDS[key] || key;
+    const el = document.getElementById(id);
+    if (!el) return;
     playTick("click");
-    if (curViewMode === "essay") {
-      document.getElementById(key === "apps" ? "live-apps" : key)?.scrollIntoView({
-        behavior: reduceMotion ? "auto" : "smooth",
-        block: "start"
-      });
-      return;
-    }
-    activeStudio = key;
-    body.classList.add("studio-open");
-    studioPanels.forEach((p) => p.classList.toggle("is-current", p.dataset.studio === key));
-    if (chromeTitle) chromeTitle.textContent = STUDIO_TITLES[key] || "";
-    if (studioLayer) studioLayer.scrollTop = 0;
-    syncThemeAndDock(key);
-    if (key === "about") resizePhysicsCanvas();
-    if (key === "battles") setTimeout(updateScrollyFromViewport, 60);
-    if (key === "atlas") renderLoupePlate(curPlateKey);
+    el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
   }
 
-  function closeStudio() {
-    if (!activeStudio) return;
-    playTick("step");
-    activeStudio = null;
-    body.classList.remove("studio-open");
-    studioPanels.forEach((p) => p.classList.remove("is-current"));
-    syncThemeAndDock("desk");
-  }
-
-  function setViewMode(mode) {
-    if (mode !== "desk" && mode !== "essay") return;
-    curViewMode = mode;
-    body.setAttribute("data-view", mode);
-    modeBtns.forEach((b) => b.classList.toggle("is-on", b.dataset.viewMode === mode));
-    playTick("toggle");
-    if (mode === "essay") {
-      activeStudio = null;
-      body.classList.remove("studio-open");
-      studioPanels.forEach((p) => p.classList.remove("is-current"));
-      window.scrollTo({ top: 0, behavior: "instant" });
-      resizePhysicsCanvas();
-      updateEssayScroll();
-    } else {
-      window.scrollTo({ top: 0, behavior: "instant" });
-      syncThemeAndDock("desk");
-      updateDeskScale();
-    }
-  }
-
-  modeBtns.forEach((btn) => {
-    btn.addEventListener("click", () => setViewMode(btn.dataset.viewMode));
-  });
-
-  document.querySelectorAll("[data-open-studio]").forEach((el) => {
+  document.querySelectorAll("[data-scroll-to]").forEach((el) => {
     el.addEventListener("click", (e) => {
       if (deskMovedSinceDown) return;
       if (e.target.closest("[data-desk-key]")) return;
-      openStudio(el.dataset.openStudio);
+      scrollToSection(el.dataset.scrollTo);
     });
     el.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        openStudio(el.dataset.openStudio);
+        scrollToSection(el.dataset.scrollTo);
       }
     });
-  });
-
-  document.getElementById("studio-back-btn")?.addEventListener("click", closeStudio);
-  document.getElementById("studio-prev-btn")?.addEventListener("click", () => {
-    if (!activeStudio) return;
-    const i = STUDIO_ORDER.indexOf(activeStudio);
-    openStudio(STUDIO_ORDER[(i - 1 + STUDIO_ORDER.length) % STUDIO_ORDER.length]);
-  });
-  document.getElementById("studio-next-btn")?.addEventListener("click", () => {
-    if (!activeStudio) return;
-    const i = STUDIO_ORDER.indexOf(activeStudio);
-    openStudio(STUDIO_ORDER[(i + 1) % STUDIO_ORDER.length]);
   });
 
   dockItems.forEach((item) => {
-    item.addEventListener("click", () => {
-      const target = item.dataset.dock;
-      if (target === "desk") {
-        if (curViewMode === "essay") setViewMode("desk");
-        else closeStudio();
-      } else {
-        openStudio(target);
-      }
-    });
+    item.addEventListener("click", () => scrollToSection(item.dataset.dock));
   });
 
   /* =========================================================================
@@ -253,13 +181,15 @@
   }
 
   function animateDeskPhysics() {
-    if (curViewMode === "desk" && !activeStudio && innerWidth > 820 && isoPlane) {
+    const deskVisible = scrollY < innerHeight * 1.15;
+    if (deskVisible && innerWidth > 820 && isoPlane) {
+      const scrollFrac = Math.min(1, Math.max(0, scrollY / innerHeight));
       panX += (targetPanX - panX) * 0.14;
       panY += (targetPanY - panY) * 0.14;
-      tiltX += (targetTiltX - tiltX) * 0.09;
+      tiltX += (targetTiltX + scrollFrac * 7 - tiltX) * 0.09;
       tiltZ += (targetTiltZ - tiltZ) * 0.09;
       isoPlane.style.setProperty("--pan-x", `${panX.toFixed(1)}px`);
-      isoPlane.style.setProperty("--pan-y", `${panY.toFixed(1)}px`);
+      isoPlane.style.setProperty("--pan-y", `${(panY - scrollFrac * 36).toFixed(1)}px`);
       isoPlane.style.setProperty("--tilt-x", `${tiltX.toFixed(2)}deg`);
       isoPlane.style.setProperty("--tilt-z", `${tiltZ.toFixed(2)}deg`);
       const moved = Math.hypot(panX, panY) > 12;
@@ -267,7 +197,7 @@
       if (panCoordsEl) {
         panCoordsEl.textContent = moved
           ? `X:${Math.round(panX)} Y:${Math.round(panY)}`
-          : "DRAG DESK TO EXPLORE";
+          : "DRAG DESK · SCROLL DOWN";
       }
     }
     requestAnimationFrame(animateDeskPhysics);
@@ -277,7 +207,7 @@
   if (deskWorld) {
     deskWorld.addEventListener("pointerdown", (e) => {
       if (innerWidth <= 820 || e.button !== 0) return;
-      if (e.target.closest("[data-desk-key]")) return;
+      if (e.target.closest("[data-desk-key]") || e.target.closest(".scroll-cue") || e.target.closest("#reset-desk-btn")) return;
       isDraggingDesk = true;
       deskMovedSinceDown = false;
       dragStartX = e.clientX;
@@ -288,7 +218,7 @@
     });
 
     addEventListener("pointermove", (e) => {
-      if (curViewMode !== "desk" || activeStudio || innerWidth <= 820) return;
+      if (scrollY > innerHeight || innerWidth <= 820) return;
       if (isDraggingDesk) {
         const dx = e.clientX - dragStartX;
         const dy = e.clientY - dragStartY;
@@ -358,7 +288,7 @@
   });
 
   /* =========================================================================
-     3. ESSAY MODE SCROLL RULER + STUDIO SCROLLYTELLING DISPATCHER
+     3. GLOBAL SCROLL RULER + CHAPTER SYNC + SCROLLYTELLING DISPATCHER
      ========================================================================= */
   const rulerEl = document.getElementById("scroll-ruler");
   let rulerTicks = [];
@@ -371,8 +301,7 @@
 
   let updateScrollyFromViewport = () => {};
 
-  function updateEssayScroll() {
-    if (curViewMode !== "essay") return;
+  function updateGlobalScroll() {
     const max = root.scrollHeight - innerHeight;
     const ratio = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
     if (rulerTicks.length) {
@@ -382,10 +311,10 @@
         t.classList.toggle("is-head", i === head);
       });
     }
-    const marker = scrollY + innerHeight * 0.36;
-    let activeKey = "about";
-    studioPanels.forEach((p) => {
-      if (marker >= p.offsetTop) activeKey = p.dataset.studio;
+    const markerY = innerHeight * 0.36;
+    let activeKey = "desk";
+    trackedGroups.forEach((blk) => {
+      if (blk.getBoundingClientRect().top <= markerY) activeKey = blk.dataset.group;
     });
     syncThemeAndDock(activeKey);
     updateScrollyFromViewport();
@@ -393,15 +322,11 @@
 
   let scrollRaf = 0;
   addEventListener("scroll", () => {
-    if (scrollRaf || curViewMode !== "essay") return;
+    if (scrollRaf) return;
     scrollRaf = requestAnimationFrame(() => {
-      updateEssayScroll();
+      updateGlobalScroll();
       scrollRaf = 0;
     });
-  }, { passive: true });
-
-  studioLayer?.addEventListener("scroll", () => {
-    if (activeStudio === "battles") updateScrollyFromViewport();
   }, { passive: true });
 
   /* =========================================================================
@@ -498,7 +423,8 @@
     });
 
     function tickPhysics() {
-      const visible = curViewMode === "essay" || activeStudio === "about";
+      const r = physCanvas.getBoundingClientRect();
+      const visible = r.bottom > -80 && r.top < innerHeight + 80;
       if (visible && physW > 0) {
         physTime += 0.008;
         physCtx.clearRect(0, 0, physW, physH);
@@ -1151,7 +1077,11 @@
   updateScrollyFromViewport = () => {
     if (!scrollyStepsEl) return;
     if (performance.now() < scrollyLockUntil) return;
-    if (curViewMode === "desk" && activeStudio !== "battles") return;
+    const sec = document.getElementById("battles");
+    if (sec) {
+      const sr = sec.getBoundingClientRect();
+      if (sr.bottom < 0 || sr.top > innerHeight) return;
+    }
     const steps = [...scrollyStepsEl.querySelectorAll(".scrolly-step")];
     if (!steps.length) return;
     const targetY = innerHeight * 0.42;
@@ -1172,15 +1102,12 @@
 
   function jumpToThesis(key) {
     if (!THESIS_VIZ[key]) return;
-    scrollyLockUntil = performance.now() + 700;
-    if (curViewMode === "desk" && activeStudio !== "battles") openStudio("battles");
+    scrollyLockUntil = performance.now() + 750;
     curBattle = key;
     curB6Filter = "all";
     syncScrollyActiveClass();
     renderBattle(false);
-    setTimeout(() => {
-      document.getElementById(`thesis-${key}`)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
-    }, 50);
+    document.getElementById(`thesis-${key}`)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
   }
 
   /* =========================================================================
@@ -1497,9 +1424,17 @@
     writing:   { url: "./demos/writing-skill/index.html", desc: "整理自 95 组真实改稿案例：上面看四个场景的前后改动，下面可以直接贴一段中文实时标出套话和伪口语。" },
     zaoshen:   { url: "./demos/zaoshen/index.html", desc: "工作之外自己写的桌面木龛《灶神 1.0》（换供品、上香抽签、番茄计时）和情绪冷静小工具「缓一下」。" }
   };
+  const demoStage = document.getElementById("centered-demo-stage");
   const appIframe = document.getElementById("live-app-iframe");
   const appCaption = document.getElementById("app-caption");
   const openNewTab = document.getElementById("open-new-tab");
+  const unlockBtn = document.getElementById("unlock-demo-btn");
+  const gateBtn = document.getElementById("demo-gate-btn");
+
+  function setDemoLocked(locked) {
+    demoStage?.classList.toggle("is-active", !locked);
+    if (unlockBtn) unlockBtn.textContent = locked ? "进入窗口体验" : "退出窗口操作（恢复页面滚动）";
+  }
 
   function switchDemoApp(key) {
     const cfg = APPS[key];
@@ -1508,6 +1443,7 @@
     if (appIframe) appIframe.src = cfg.url;
     if (appCaption) appCaption.textContent = cfg.desc;
     if (openNewTab) openNewTab.href = cfg.url;
+    setDemoLocked(false);
   }
 
   document.querySelectorAll(".app-tab-btn[data-app]").forEach((btn) => {
@@ -1515,6 +1451,12 @@
       playTick("click");
       switchDemoApp(btn.dataset.app);
     });
+  });
+
+  gateBtn?.addEventListener("click", () => { playTick("click"); setDemoLocked(false); });
+  unlockBtn?.addEventListener("click", () => {
+    playTick("toggle");
+    setDemoLocked(Boolean(demoStage?.classList.contains("is-active")));
   });
 
   /* =========================================================================
@@ -1584,7 +1526,7 @@
   document.getElementById("zs-draw")?.addEventListener("click", drawNextFortune);
   document.getElementById("zs-jump")?.addEventListener("click", () => {
     setZaoshenOpen(false);
-    openStudio("apps");
+    scrollToSection("apps");
     switchDemoApp("zaoshen");
   });
 
@@ -1623,14 +1565,14 @@
   const cmdOpenBtn = document.getElementById("cmd-open-btn");
 
   const CMD_ITEMS = [
-    { group: "视图与彩蛋", title: "切换「3D 空间工作台 ↔ 通读专栏模式」", hint: "VIEW MODE", keys: "3d 桌面 工作台 通读 专栏 essay desk", run: () => setViewMode(curViewMode === "desk" ? "essay" : "desk") },
-    { group: "视图与彩蛋", title: "打开个人简介并切换「大厂黑话翻译」", hint: "EASTER EGG", keys: "黑话 人话 jargon bio 简介", run: () => { openStudio("about"); setCoverVoice(leadZhEl?.classList.contains("is-jargon") ? "human" : "jargon"); } },
-    { group: "视图与彩蛋", title: "打开「3-7-9 验真机」盲测实验", hint: "02 · LAB", keys: "379 3-7-9 算卦 验真 两头堵", run: () => { curPetal = "truth"; curMindMode = "test379"; renderPetal(); openStudio("infinite"); } },
-    { group: "视图与彩蛋", title: "启动「RSI 23 条粒子轨迹赛跑」", hint: "01 · LIVE SIM", keys: "rsi 23 粒子 赛跑 实验 b6", run: () => { jumpToThesis("b6"); setTimeout(launchRsiParticleRace, 260); } },
-    { group: "视图与彩蛋", title: "打开「2.1× 光学 X-Ray 透视镜」查 135 图", hint: "04 · LOUPE", keys: "透视镜 放大镜 xray 具身 谐波 135", run: () => openStudio("atlas") },
-    { group: "视图与彩蛋", title: "给《灶神 1.0》上香抽一签", hint: "ZAOSHEN", keys: "灶神 抽签 上香 zaoshen fortune", run: () => { drawNextFortune(); setZaoshenOpen(true); } },
-    { group: "视图与彩蛋", title: "开关微触感音效（Web Audio）", hint: "SOUND", keys: "声音 音效 静音 sound mute", run: () => setSoundState(!soundEnabled) },
-    { group: "视图与彩蛋", title: "切换界面语言（中文 / EN）", hint: "LANG", keys: "英文 中文 lang english", run: () => toggleLanguage() },
+    { group: "彩蛋与互动", title: "回到顶部 3D 空间工作台", hint: "TOP DESK", keys: "3d 桌面 工作台 顶部 home desk", run: () => scrollToSection("desk") },
+    { group: "彩蛋与互动", title: "跳到简介并切换「大厂黑话翻译」", hint: "EASTER EGG", keys: "黑话 人话 jargon bio 简介", run: () => { scrollToSection("about"); setCoverVoice(leadZhEl?.classList.contains("is-jargon") ? "human" : "jargon"); } },
+    { group: "彩蛋与互动", title: "打开「3-7-9 验真机」盲测实验", hint: "02 · LAB", keys: "379 3-7-9 算卦 验真 两头堵", run: () => { curPetal = "truth"; curMindMode = "test379"; renderPetal(); scrollToSection("infinite"); } },
+    { group: "彩蛋与互动", title: "启动「RSI 23 条粒子轨迹赛跑」", hint: "01 · LIVE SIM", keys: "rsi 23 粒子 赛跑 实验 b6", run: () => { jumpToThesis("b6"); setTimeout(launchRsiParticleRace, 450); } },
+    { group: "彩蛋与互动", title: "打开「2.1× 光学 X-Ray 透视镜」查 135 图", hint: "04 · LOUPE", keys: "透视镜 放大镜 xray 具身 谐波 135", run: () => scrollToSection("atlas") },
+    { group: "彩蛋与互动", title: "给《灶神 1.0》上香抽一签", hint: "ZAOSHEN", keys: "灶神 抽签 上香 zaoshen fortune", run: () => { drawNextFortune(); setZaoshenOpen(true); } },
+    { group: "彩蛋与互动", title: "开关微触感音效（Web Audio）", hint: "SOUND", keys: "声音 音效 静音 sound mute", run: () => setSoundState(!soundEnabled) },
+    { group: "彩蛋与互动", title: "切换界面语言（中文 / EN）", hint: "LANG", keys: "英文 中文 lang english", run: () => toggleLanguage() },
 
     { group: "六篇一线研究直达", title: "01 · 训练数据价差为什么能拉到一万倍", hint: "LOG LADDER", keys: "训练数据 rl 环境 b1", run: () => jumpToThesis("b1") },
     { group: "六篇一线研究直达", title: "02 · 物理与生命科学稀缺的三层数据", hint: "DENSITY", keys: "物理 生命科学 ai4s 97 b2", run: () => jumpToThesis("b2") },
@@ -1639,11 +1581,11 @@
     { group: "六篇一线研究直达", title: "05 · 135 张机械原理图与具身算力分级", hint: "SCATTER", keys: "具身 机械 谐波 135 b5", run: () => jumpToThesis("b5") },
     { group: "六篇一线研究直达", title: "06 · RSI 23 条路径实测与课题组拓展", hint: "23-PATH FAN", keys: "rsi 课题组 23 18 b6", run: () => jumpToThesis("b6") },
 
-    { group: "工作室与在线体验", title: "03 · GitHub 三个仓库与 7 道导入检查", hint: "STUDIO 03", keys: "github 仓库 代码 sqlite 流水线", run: () => openStudio("engineering") },
-    { group: "工作室与在线体验", title: "体验：AI GROWTH OS 选客与图谱 (v904)", hint: "DEMO 01", keys: "growth os 选客 图谱", run: () => { openStudio("apps"); switchDemoApp("growth"); } },
-    { group: "工作室与在线体验", title: "体验：CompIntel 多云与行级权限 (v406)", hint: "DEMO 02", keys: "compintel 多云 权限", run: () => { openStudio("apps"); switchDemoApp("compintel"); } },
-    { group: "工作室与在线体验", title: "体验：中文自然写作审校台 (95 例)", hint: "DEMO 03", keys: "写作 审校 去ai味 95", run: () => { openStudio("apps"); switchDemoApp("writing"); } },
-    { group: "工作室与在线体验", title: "体验：《灶神 1.0》与「缓一下」", hint: "DEMO 04", keys: "灶神 缓一下 木龛", run: () => { openStudio("apps"); switchDemoApp("zaoshen"); } }
+    { group: "章节与在线体验", title: "03 · GitHub 三个仓库与 7 道导入检查", hint: "SECTION 03", keys: "github 仓库 代码 sqlite 流水线", run: () => scrollToSection("engineering") },
+    { group: "章节与在线体验", title: "体验：AI GROWTH OS 选客与图谱 (v904)", hint: "DEMO 01", keys: "growth os 选客 图谱", run: () => { scrollToSection("apps"); switchDemoApp("growth"); } },
+    { group: "章节与在线体验", title: "体验：CompIntel 多云与行级权限 (v406)", hint: "DEMO 02", keys: "compintel 多云 权限", run: () => { scrollToSection("apps"); switchDemoApp("compintel"); } },
+    { group: "章节与在线体验", title: "体验：中文自然写作审校台 (95 例)", hint: "DEMO 03", keys: "写作 审校 去ai味 95", run: () => { scrollToSection("apps"); switchDemoApp("writing"); } },
+    { group: "章节与在线体验", title: "体验：《灶神 1.0》与「缓一下」", hint: "DEMO 04", keys: "灶神 缓一下 木龛", run: () => { scrollToSection("apps"); switchDemoApp("zaoshen"); } }
   ];
 
   let cmdFiltered = CMD_ITEMS, cmdSelIdx = 0;
@@ -1711,20 +1653,17 @@
       if (e.key === "Enter") { e.preventDefault(); runCmdAt(cmdSelIdx); return; }
       if (e.key === "Escape") { e.preventDefault(); setCmdOpen(false); return; }
     }
-    if (activeStudio === "atlas") {
-      if (e.key === "ArrowLeft") { e.preventDefault(); document.getElementById("lp-prev")?.click(); return; }
-      if (e.key === "ArrowRight") { e.preventDefault(); document.getElementById("lp-next")?.click(); return; }
-    }
     if (e.key === "Escape") {
       if (zsPopover?.classList.contains("is-open")) setZaoshenOpen(false);
-      else if (activeStudio) closeStudio();
+      else if (demoStage?.classList.contains("is-active")) setDemoLocked(true);
     }
   });
 
   /* Initial Render */
+  resizePhysicsCanvas();
   renderScrollySteps();
   renderBattle(false);
   renderPetal();
   renderLoupePlate("p017");
-  syncThemeAndDock("desk");
+  updateGlobalScroll();
 })();
