@@ -176,9 +176,18 @@ table.matrix th{font-size:11.5px;color:var(--muted);padding:3px;font-weight:700;
 .no{color:var(--ips-gap);font-weight:700}
 
 @media(max-width:880px){
-  .shell{grid-template-columns:1fr}
-  .sidebar{display:none}
+  body{overflow:auto;height:auto}
+  .shell{grid-template-columns:1fr;height:auto;min-height:100vh}
+  .sidebar{padding:10px 12px;border-right:0;border-bottom:1px solid var(--sidebar-line);gap:8px}
+  .sb-head{display:none}
+  .sb-nav{display:flex;gap:6px;overflow-x:auto}
+  .sb-btn{width:auto;flex:0 0 auto;padding:6px 10px;font-size:11.5px;white-space:nowrap}
+  .rls-box{margin-top:0;padding:7px 9px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .rls-box strong{margin:0;font-size:10.5px}
+  .role-btn{width:auto;margin:0;padding:4px 9px;font-size:11px;gap:6px}
+  .main{overflow:visible;padding:12px}
   .pan-grid,.share-grid{grid-template-columns:1fr}
+  .panel{overflow-x:auto}
 }
 </style>
 </head>

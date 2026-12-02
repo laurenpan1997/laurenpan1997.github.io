@@ -166,8 +166,8 @@
   function updateDeskScale() {
     if (liveVpEl) liveVpEl.textContent = `${innerWidth}×${innerHeight}`;
     const sx = innerWidth / 1380;
-    const sy = innerHeight / 860;
-    deskScale = Math.max(0.68, Math.min(1.06, Math.min(sx, sy)));
+    const sy = (innerHeight - 64) / 860;
+    deskScale = Math.max(0.62, Math.min(1.05, Math.min(sx, sy)));
     isoPlane?.style.setProperty("--desk-scale", deskScale.toFixed(3));
   }
   updateDeskScale();
@@ -904,7 +904,7 @@
     const b3Lbl = scrollyStageEl.querySelector("#b3-c-lbl");
 
     items.forEach((g) => {
-      g.addEventListener("mouseenter", () => {
+      const inspectItem = () => {
         svg?.classList.add("has-focus");
         items.forEach((x) => x.classList.toggle("is-hl", x === g));
         const t = g.dataset.infoTitle, b = g.dataset.infoBody, isHero = g.dataset.hero === "1";
@@ -914,6 +914,12 @@
           b3Val.setAttribute("fill", isHero ? "#F5572F" : "#F0EFEB");
           if (b3Lbl) b3Lbl.textContent = g.dataset.centerLbl || "";
         }
+      };
+      g.addEventListener("mouseenter", inspectItem);
+      g.addEventListener("click", (e) => {
+        e.stopPropagation();
+        playTick("click");
+        inspectItem();
       });
     });
 
@@ -1368,26 +1374,61 @@
     });
   }
 
-  if (loupeStage && loupeImg && loupeLens && finePointer) {
+  if (loupeStage && loupeImg && loupeLens) {
     const ZOOM = 2.1;
-    loupeStage.addEventListener("pointerenter", () => {
-      loupeStage.classList.add("is-loupe-on");
-      loupeLens.style.backgroundImage = `url("${loupeImg.src}")`;
-    });
-    loupeStage.addEventListener("pointermove", (e) => {
+    const loupePrompt = loupeStage.querySelector(".loupe-prompt");
+    let touchLoupeArmed = false;
+
+    const positionLoupe = (clientX, clientY, isTouch) => {
       const sr = loupeStage.getBoundingClientRect();
       const ir = loupeImg.getBoundingClientRect();
-      const lx = e.clientX - sr.left;
-      const ly = e.clientY - sr.top;
-      const ix = e.clientX - ir.left;
-      const iy = e.clientY - ir.top;
+      const half = loupeLens.offsetWidth / 2 || 96;
+      const lx = Math.max(20, Math.min(sr.width - 20, clientX - sr.left));
+      const rawLy = clientY - sr.top;
+      const ly = isTouch ? Math.max(half * 0.6, rawLy - 72) : Math.max(20, Math.min(sr.height - 20, rawLy));
+      const ix = clientX - ir.left;
+      const iy = clientY - ir.top;
       loupeLens.style.left = `${lx.toFixed(1)}px`;
       loupeLens.style.top = `${ly.toFixed(1)}px`;
       loupeLens.style.backgroundSize = `${(ir.width * ZOOM).toFixed(1)}px ${(ir.height * ZOOM).toFixed(1)}px`;
-      loupeLens.style.backgroundPosition = `${(96 - ix * ZOOM).toFixed(1)}px ${(96 - iy * ZOOM).toFixed(1)}px`;
+      loupeLens.style.backgroundPosition = `${(half - ix * ZOOM).toFixed(1)}px ${(half - iy * ZOOM).toFixed(1)}px`;
+    };
+
+    if (!finePointer && loupePrompt) {
+      loupePrompt.textContent = "🔍 点此开启 2.1× 触摸透视镜";
+      loupePrompt.addEventListener("click", (e) => {
+        e.stopPropagation();
+        playTick("toggle");
+        touchLoupeArmed = !touchLoupeArmed;
+        loupeStage.classList.toggle("is-touch-loupe", touchLoupeArmed);
+        loupePrompt.textContent = touchLoupeArmed ? "✓ 已开启 · 手指在图上拖动放大（再点关闭）" : "🔍 点此开启 2.1× 触摸透视镜";
+        if (!touchLoupeArmed) loupeStage.classList.remove("is-loupe-on");
+      });
+    }
+
+    loupeStage.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "mouse") return;
+      loupeStage.classList.add("is-loupe-on");
+      loupeLens.style.backgroundImage = `url("${loupeImg.src}")`;
     });
-    loupeStage.addEventListener("pointerleave", () => {
-      loupeStage.classList.remove("is-loupe-on");
+    loupeStage.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" || !touchLoupeArmed) return;
+      loupeStage.classList.add("is-loupe-on");
+      loupeLens.style.backgroundImage = `url("${loupeImg.src}")`;
+      positionLoupe(e.clientX, e.clientY, true);
+    });
+    loupeStage.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "mouse") {
+        positionLoupe(e.clientX, e.clientY, false);
+      } else if (touchLoupeArmed && loupeStage.classList.contains("is-loupe-on")) {
+        positionLoupe(e.clientX, e.clientY, true);
+      }
+    });
+    loupeStage.addEventListener("pointerup", (e) => {
+      if (e.pointerType !== "mouse") loupeStage.classList.remove("is-loupe-on");
+    });
+    loupeStage.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "mouse") loupeStage.classList.remove("is-loupe-on");
     });
   }
 
