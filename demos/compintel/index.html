@@ -142,21 +142,31 @@ table.matrix th{font-size:11.5px;color:var(--muted);padding:3px;font-weight:700;
 .callout.rd{background:var(--primary-soft);border-left-color:var(--primary)}
 .callout strong{display:block;font-size:11.5px;margin-bottom:3px;color:var(--ink)}
 
-/* Coverage Donut + Multi-Cloud MarketShareBar */
-.share-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:12px}
-.ms-item{padding:11px 0;border-bottom:1px solid #efeee9}
+/* Coverage Radial Tick Dial + Multi-Cloud Countable Tick Bars (Lupi Wire) */
+.share-grid{display:grid;grid-template-columns:1.28fr .72fr;gap:12px}
+.ms-sub{font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5}
+.ms-sub b.u-self{color:#d94a27}
+.ms-item{padding:11px 0;border-bottom:1px solid #efeee9;transition:opacity .16s}
 .ms-item:last-child{border-bottom:0}
-.ms-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
-.ms-head strong{font-size:13.5px}
-.ms-head small{font-size:11.5px;color:var(--muted)}
-.ms-bar{display:flex;height:10px;width:100%;overflow:hidden;border-radius:999px;background:#ecebe6}
-.ms-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
-.ms-pill{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid;font-weight:600}
+.ms-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.ms-head strong{font-size:13.2px}
+.ms-head small{font-size:11px;color:var(--muted)}
+.ms-ticks{display:grid;grid-template-columns:repeat(50,1fr);gap:1.5px;height:14px;align-items:end}
+.ms-ticks i{display:block;height:100%;border-radius:1px}
+.ms-ticks i.is-self{height:100%}
+.ms-pills{display:flex;gap:12px;flex-wrap:wrap;margin-top:7px;font-size:11px;color:var(--muted)}
+.ms-pill{display:inline-flex;align-items:center;gap:4px;font-weight:600}
+.ms-pill i{width:7px;height:7px;border-radius:50%;display:inline-block}
 
-.donut-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0}
-.donut-svg{width:170px;height:170px}
-.donut-legend{width:100%;display:grid;gap:7px;font-size:12px}
-.dl-row{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:#faf9f6;border:1px solid var(--line)}
+.donut-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 0}
+.donut-sub{font-size:11px;color:var(--muted);text-align:center;line-height:1.45}
+.donut-svg{width:184px;height:184px;overflow:visible}
+.dial-grp{cursor:pointer;transition:opacity .18s}
+.donut-svg.has-focus .dial-grp{opacity:.22}
+.donut-svg.has-focus .dial-grp.is-hl{opacity:1}
+.donut-legend{width:100%;display:grid;gap:6px;font-size:12px}
+.dl-row{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:8px;background:#faf9f6;border:1px solid var(--line);cursor:pointer;transition:border-color .15s}
+.dl-row:hover{border-color:#1c1c1a}
 
 /* View 3: Architecture & 4-Tier RLS Matrix */
 .rls-table{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -235,7 +245,7 @@ table.matrix th{font-size:11.5px;color:var(--muted);padding:3px;font-weight:700;
         <div class="bp-card">
           <div class="bp-title">
             <h3 class="serif">重点行业多云份额格局（脱敏示意）</h3>
-            <span>品牌色堆叠占比条 + 前 3 名胶囊</span>
+            <span>1 刻度 = 2% · 橙色固定标出本方云</span>
           </div>
           <div id="shareBars"></div>
         </div>
@@ -335,44 +345,100 @@ function renderPanorama(){
 }
 
 function renderShare(){
+  /* Lupi Wire + Ink Ladder: 1 tick = 2% (50 ticks per sector), orange reserved strictly for 本方云 */
   const sectors = [
-    { name:"高端制造与研发", base:"示例样本 120 家", bars:[{n:"本方云",p:34,c:"#2563eb",self:true},{n:"厂商 A",p:29,c:"#f59e0b"},{n:"厂商 B",p:21,c:"#4f46e5"},{n:"厂商 C",p:16,c:"#e11d48"}] },
-    { name:"生命科学与药械", base:"示例样本 95 家", bars:[{n:"本方云",p:28,c:"#2563eb",self:true},{n:"厂商 A",p:35,c:"#f59e0b"},{n:"厂商 D",p:22,c:"#0ea5e9"},{n:"厂商 B",p:15,c:"#4f46e5"}] },
-    { name:"高校与科研院所", base:"示例样本 140 家", bars:[{n:"本方云",p:38,c:"#2563eb",self:true},{n:"厂商 C",p:27,c:"#e11d48"},{n:"厂商 A",p:20,c:"#f59e0b"},{n:"厂商 D",p:15,c:"#0ea5e9"}] },
-    { name:"前沿 AI 创业生态", base:"示例样本 180 家", bars:[{n:"本方云",p:32,c:"#2563eb",self:true},{n:"厂商 B",p:31,c:"#4f46e5"},{n:"厂商 A",p:25,c:"#f59e0b"},{n:"厂商 D",p:12,c:"#0ea5e9"}] }
+    { name:"高端制造与研发", base:"示例样本 120 家", bars:[{n:"本方云",p:34,c:"#d94a27",self:true},{n:"厂商 A",p:29,c:"#1c1c1a"},{n:"厂商 B",p:21,c:"#7a7972"},{n:"厂商 C",p:16,c:"#cfcdc5"}] },
+    { name:"生命科学与药械", base:"示例样本 95 家", bars:[{n:"本方云",p:28,c:"#d94a27",self:true},{n:"厂商 A",p:35,c:"#1c1c1a"},{n:"厂商 D",p:22,c:"#7a7972"},{n:"厂商 B",p:15,c:"#cfcdc5"}] },
+    { name:"高校与科研院所", base:"示例样本 140 家", bars:[{n:"本方云",p:38,c:"#d94a27",self:true},{n:"厂商 C",p:27,c:"#1c1c1a"},{n:"厂商 A",p:20,c:"#7a7972"},{n:"厂商 D",p:15,c:"#cfcdc5"}] },
+    { name:"前沿 AI 创业生态", base:"示例样本 180 家", bars:[{n:"本方云",p:32,c:"#d94a27",self:true},{n:"厂商 B",p:31,c:"#1c1c1a"},{n:"厂商 A",p:25,c:"#7a7972"},{n:"厂商 D",p:12,c:"#cfcdc5"}] }
   ];
-  document.getElementById("shareBars").innerHTML = sectors.map(sec=>`
-    <div class="ms-item">
-      <div class="ms-head"><strong>${sec.name}</strong><small>${sec.base}</small></div>
-      <div class="ms-bar">${sec.bars.map(b=>`<span style="width:${b.p}%;background:${b.c}" title="${b.n} ${b.p}%"></span>`).join("")}</div>
-      <div class="ms-pills">
-        ${sec.bars.slice(0,3).map(b=>`<span class="ms-pill" style="color:${b.c};border-color:${b.c}44;background:${b.c}12;${b.self?'font-weight:800':''}">${b.n} ${b.p}%</span>`).join("")}
+  function buildTicks(bars){
+    const out = [];
+    let left = 50;
+    bars.forEach((b, idx)=>{
+      const cnt = idx === bars.length - 1 ? Math.max(0, left) : Math.round(b.p / 2);
+      left -= cnt;
+      for(let i=0;i<cnt;i++) out.push(`<i class="${b.self?'is-self':''}" style="background:${b.c}" title="${b.n} ${b.p}%"></i>`);
+    });
+    return out.slice(0,50).join("");
+  }
+  document.getElementById("shareBars").innerHTML =
+    `<div class="ms-sub">每根竖线 = 2% 份额（共 50 刻度）· <b class="u-self">橙色</b>固定标出本方云 · 其余按体量由深至浅排列</div>` +
+    sectors.map(sec=>`
+      <div class="ms-item">
+        <div class="ms-head"><strong>${sec.name}</strong><small>${sec.base}</small></div>
+        <div class="ms-ticks">${buildTicks(sec.bars)}</div>
+        <div class="ms-pills">
+          ${sec.bars.map(b=>`<span class="ms-pill" style="${b.self?'color:#d94a27;font-weight:800':''}"><i style="background:${b.c}"></i>${b.n} ${b.p}%</span>`).join("")}
+        </div>
       </div>
-    </div>
-  `).join("");
+    `).join("");
 
+  /* Lupi Basics 18-Tick Radial Dial: 1 tick = 1 real business cell */
   const vals = Object.values(CELLS);
+  const nGap = vals.filter(v=>v.s==="gap").length;
   const nOurs = vals.filter(v=>v.s==="ours").length;
   const nRival = vals.filter(v=>v.s==="rival").length;
-  const nGap = vals.filter(v=>v.s==="gap").length;
   const tot = vals.length;
-  const C = 2 * Math.PI * 56;
-  const l1 = C*(nOurs/tot), l2 = C*(nRival/tot), l3 = C*(nGap/tot);
+  const segs = [
+    { key:"gap", name:"空白高潜（优先推进）", short:"空白高潜", n:nGap, col:"#d94a27" },
+    { key:"ours", name:"本方在服（稳续扩购）", short:"本方在服", n:nOurs, col:"#1c1c1a" },
+    { key:"rival", name:"竞品存量（寻找薄弱点）", short:"竞品存量", n:nRival, col:"#a8a69e" }
+  ];
+  const cx=92, cy=92, rIn=52, rOut=76;
+  let cursor = 0;
+  const dialGroups = segs.map(s=>{
+    let lines = "";
+    for(let k=0;k<s.n;k++){
+      const deg = -90 + (cursor + k) * (360 / tot);
+      const rad = deg * Math.PI / 180;
+      const x1 = cx + rIn * Math.cos(rad), y1 = cy + rIn * Math.sin(rad);
+      const x2 = cx + rOut * Math.cos(rad), y2 = cy + rOut * Math.sin(rad);
+      lines += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${s.col}" stroke-width="${s.key==='gap'?4.2:3.4}" stroke-linecap="round"/>`;
+    }
+    cursor += s.n;
+    return `<g class="dial-grp" data-k="${s.key}" data-val="${s.n} 格" data-lbl="${s.short} · ${Math.round(s.n/tot*100)}%" data-col="${s.col}">${lines}</g>`;
+  }).join("");
+
   document.getElementById("donutBox").innerHTML = `
-    <svg class="donut-svg" viewBox="0 0 140 140">
-      <circle cx="70" cy="70" r="56" fill="none" stroke="#ecebe6" stroke-width="18"/>
-      <circle cx="70" cy="70" r="56" fill="none" stroke="#298261" stroke-width="18" stroke-dasharray="${l1} ${C}" transform="rotate(-90 70 70)"/>
-      <circle cx="70" cy="70" r="56" fill="none" stroke="#bd7a23" stroke-width="18" stroke-dasharray="${l2} ${C}" stroke-dashoffset="${-l1}" transform="rotate(-90 70 70)"/>
-      <circle cx="70" cy="70" r="56" fill="none" stroke="#af0f21" stroke-width="18" stroke-dasharray="${l3} ${C}" stroke-dashoffset="${-(l1+l2)}" transform="rotate(-90 70 70)"/>
-      <text x="70" y="66" text-anchor="middle" font-size="22" font-weight="800" fill="#18181b">18 格</text>
-      <text x="70" y="84" text-anchor="middle" font-size="11" fill="#63605b">覆盖状态</text>
+    <div class="donut-sub">1 根刻度 = 1 个真实业务格（共 18 格）· 橙色标出空白可攻切口</div>
+    <svg class="donut-svg" id="dialSvg" viewBox="0 0 184 184">
+      <circle cx="${cx}" cy="${cy}" r="${rIn - 7}" fill="none" stroke="#e4e2da" stroke-width="0.9" stroke-dasharray="2 3"/>
+      ${dialGroups}
+      <text id="dVal" x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="24" font-weight="800" fill="#18181b">18 格</text>
+      <text id="dLbl" x="${cx}" y="${cy + 20}" text-anchor="middle" font-size="10.5" fill="#75736c">全盘覆盖状态</text>
     </svg>
     <div class="donut-legend">
-      <div class="dl-row"><span style="color:var(--ips-ours);font-weight:700">● 本方在服</span><strong>${nOurs} 格 (${Math.round(nOurs/tot*100)}%)</strong></div>
-      <div class="dl-row"><span style="color:var(--ips-rival);font-weight:700">● 竞品存量</span><strong>${nRival} 格 (${Math.round(nRival/tot*100)}%)</strong></div>
-      <div class="dl-row"><span style="color:var(--ips-gap);font-weight:700">● 空白高潜</span><strong>${nGap} 格 (${Math.round(nGap/tot*100)}%)</strong></div>
+      ${segs.map(s=>`<div class="dl-row" data-k="${s.key}"><span style="color:${s.col};font-weight:700">● ${s.name}</span><strong>${s.n} 格 (${Math.round(s.n/tot*100)}%)</strong></div>`).join("")}
     </div>
   `;
+
+  const svg = document.getElementById("dialSvg");
+  const dVal = document.getElementById("dVal");
+  const dLbl = document.getElementById("dLbl");
+  function focusKey(k){
+    if(!k){
+      svg.classList.remove("has-focus");
+      svg.querySelectorAll(".dial-grp").forEach(g=>g.classList.remove("is-hl"));
+      dVal.textContent = "18 格"; dVal.setAttribute("fill","#18181b");
+      dLbl.textContent = "全盘覆盖状态";
+      return;
+    }
+    svg.classList.add("has-focus");
+    svg.querySelectorAll(".dial-grp").forEach(g=>{
+      const hit = g.dataset.k === k;
+      g.classList.toggle("is-hl", hit);
+      if(hit){ dVal.textContent = g.dataset.val; dVal.setAttribute("fill", g.dataset.col); dLbl.textContent = g.dataset.lbl; }
+    });
+  }
+  svg.querySelectorAll(".dial-grp").forEach(g=>{
+    g.addEventListener("mouseenter",()=>focusKey(g.dataset.k));
+    g.addEventListener("mouseleave",()=>focusKey(null));
+  });
+  document.querySelectorAll(".dl-row").forEach(r=>{
+    r.addEventListener("mouseenter",()=>focusKey(r.dataset.k));
+    r.addEventListener("mouseleave",()=>focusKey(null));
+  });
 }
 
 document.querySelectorAll(".sb-btn").forEach(b=>b.addEventListener("click",()=>{

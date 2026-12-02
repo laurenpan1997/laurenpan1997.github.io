@@ -246,14 +246,23 @@ tr.lead-row.selected{background:var(--brand-soft)}
 .g-edge{stroke:#cfc4b2;stroke-width:1.4;fill:none;transition:stroke .18s,stroke-width .18s}
 .g-edge.hl{stroke:#d1500a;stroke-width:2.6}
 
-/* View 3: Track Distribution & Solution Matrix */
-.chart-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:12px}
-.track-row{display:grid;grid-template-columns:108px 1fr 56px;align-items:center;gap:10px;margin-bottom:10px;font-size:12px}
-.stacked-bar{height:16px;border-radius:6px;background:#efeae3;overflow:hidden;display:flex}
-.seg-s{background:#d1500a}
-.seg-a{background:#159c8a}
-.seg-b{background:#3d6b8e}
-.seg-c{background:#c9c1b6}
+/* View 3: Track Distribution & Solution Matrix (Lupi Countable Rung Bars) */
+.chart-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:12px}
+.track-sub{font-size:11px;color:#7a736c;margin-bottom:14px;line-height:1.5}
+.track-sub b.u-s{color:#d94a27}
+.track-sub b.u-a{color:#1c1c1a}
+.track-sub b.u-b{color:#7a7972}
+.track-row{display:grid;grid-template-columns:108px 1fr 56px;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #f0ece6;font-size:12px;transition:opacity .16s}
+.track-row:last-child{border-bottom:0}
+.track-list:hover .track-row:not(:hover){opacity:.36}
+.rung-bar{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;height:14px;align-items:center}
+.rung-cell{height:100%;border-radius:1.5px;transition:transform .14s}
+.track-row:hover .rung-cell{transform:scaleY(1.12)}
+.seg-s{background:#d94a27}
+.seg-a{background:#1c1c1a}
+.seg-b{background:#8f8e88}
+.seg-c{background:#dcdad2}
+.track-meta{font-size:10.5px;color:#8f8e88;margin-top:8px;letter-spacing:.04em;text-transform:uppercase;display:flex;justify-content:space-between}
 
 .sol-card{
   padding:9px 11px;border:1px solid var(--line);border-radius:8px;
@@ -323,28 +332,48 @@ tr.lead-row.selected{background:var(--brand-soft)}
         <div class="kpi-top"><span class="kpi-lbl">去重覆盖企业</span><span class="kpi-delta">+12.4%</span></div>
         <div class="kpi-val-row">
           <span class="kpi-val">8,906</span>
-          <svg class="spark" viewBox="0 0 64 22"><polyline fill="none" stroke="#d1500a" stroke-width="2" points="2,18 14,15 26,16 38,10 50,7 62,3"/></svg>
+          <svg class="spark" viewBox="0 0 68 24">
+            <line x1="2" y1="22" x2="66" y2="22" stroke="#e4ddd5" stroke-width="0.8"/>
+            <line x1="4" y1="18" x2="4" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="16" y1="15" x2="16" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="28" y1="16" x2="28" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="40" y1="10" x2="40" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="52" y1="7" x2="52" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="64" y1="4" x2="64" y2="22" stroke="rgba(217,74,39,0.45)" stroke-width="1"/>
+            <polyline fill="none" stroke="#1c1c1a" stroke-width="1.4" points="4,18 16,15 28,16 40,10 52,7 64,4"/>
+            <circle cx="64" cy="4" r="2.8" fill="#d94a27"/>
+          </svg>
         </div>
       </button>
       <button class="kpi-card" data-mode="early">
         <div class="kpi-top"><span class="kpi-lbl">高校与早期前置池</span><span class="kpi-delta">S/A 优先</span></div>
         <div class="kpi-val-row">
           <span class="kpi-val">318</span>
-          <svg class="spark" viewBox="0 0 64 22"><polyline fill="none" stroke="#159c8a" stroke-width="2" points="2,19 14,17 26,13 38,11 50,6 62,4"/></svg>
+          <svg class="spark" viewBox="0 0 68 24">
+            <line x1="2" y1="22" x2="66" y2="22" stroke="#e4ddd5" stroke-width="0.8"/>
+            <line x1="4" y1="19" x2="4" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="16" y1="17" x2="16" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="28" y1="13" x2="28" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="40" y1="11" x2="40" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="52" y1="6" x2="52" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="64" y1="4" x2="64" y2="22" stroke="#8f8e88" stroke-width="1"/>
+            <polyline fill="none" stroke="#1c1c1a" stroke-width="1.4" points="4,19 16,17 28,13 40,11 52,6 64,4"/>
+            <circle cx="64" cy="4" r="2.6" fill="#1c1c1a"/>
+          </svg>
         </div>
       </button>
       <button class="kpi-card" data-mode="scale">
         <div class="kpi-top"><span class="kpi-lbl">稳定高频调用客群</span><span class="kpi-delta">复购主力</span></div>
         <div class="kpi-val-row">
           <span class="kpi-val">142</span>
-          <svg class="spark" viewBox="0 0 64 22"><polyline fill="none" stroke="#3d6b8e" stroke-width="2" points="2,15 14,14 26,12 38,9 50,8 62,5"/></svg>
+          <svg class="spark" viewBox="0 0 68 24">
+            <line x1="2" y1="22" x2="66" y2="22" stroke="#e4ddd5" stroke-width="0.8"/>
+            <line x1="4" y1="15" x2="4" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="16" y1="14" x2="16" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="28" y1="12" x2="28" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="40" y1="9" x2="40" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="52" y1="8" x2="52" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="64" y1="5" x2="64" y2="22" stroke="#8f8e88" stroke-width="1"/>
+            <polyline fill="none" stroke="#4a4944" stroke-width="1.4" points="4,15 16,14 28,12 40,9 52,8 64,5"/>
+            <circle cx="64" cy="5" r="2.6" fill="#4a4944"/>
+          </svg>
         </div>
       </button>
       <button class="kpi-card" data-mode="filter">
-        <div class="kpi-top"><span class="kpi-lbl">降权与风险拦截</span><span class="kpi-delta" style="background:#fef5e7;color:#c27803">自动识别</span></div>
+        <div class="kpi-top"><span class="kpi-lbl">降权与风险拦截</span><span class="kpi-delta" style="background:#f5f3ee;color:#6e6d66">自动识别</span></div>
         <div class="kpi-val-row">
           <span class="kpi-val">64</span>
-          <svg class="spark" viewBox="0 0 64 22"><polyline fill="none" stroke="#c27803" stroke-width="2" points="2,8 14,11 26,10 38,14 50,15 62,18"/></svg>
+          <svg class="spark" viewBox="0 0 68 24">
+            <line x1="2" y1="22" x2="66" y2="22" stroke="#e4ddd5" stroke-width="0.8"/>
+            <line x1="4" y1="7" x2="4" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="16" y1="10" x2="16" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="28" y1="11" x2="28" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="40" y1="14" x2="40" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="52" y1="16" x2="52" y2="22" stroke="#d8d2c9" stroke-width="0.9"/><line x1="64" y1="18" x2="64" y2="22" stroke="#8f8e88" stroke-width="0.9"/>
+            <polyline fill="none" stroke="#8f8e88" stroke-width="1.3" stroke-dasharray="2 1.5" points="4,7 16,10 28,11 40,14 52,16 64,18"/>
+            <circle cx="64" cy="18" r="2.4" fill="#fff" stroke="#8f8e88" stroke-width="1.3"/>
+          </svg>
         </div>
       </button>
     </section>
@@ -446,25 +475,28 @@ let curMode="all", curTrack="all", weight=0.55, selectedId=1;
 function tier(s){ return s>=88?"S":s>=80?"A":s>=65?"B":"C"; }
 
 function drawRadar(tech, comp, reach){
-  const cx=59, cy=61, R=44;
+  const cx=59, cy=61, R=43;
+  const ring = k => [[cx,cy-R*k],[cx+R*0.866*k,cy+R*0.5*k],[cx-R*0.866*k,cy+R*0.5*k]];
   const pts = [
     [cx, cy - R*(tech/100)],
     [cx + R*0.866*(comp/100), cy + R*0.5*(comp/100)],
     [cx - R*0.866*(reach/100), cy + R*0.5*(reach/100)]
   ];
-  const outer = [[cx,cy-R],[cx+R*0.866,cy+R*0.5],[cx-R*0.866,cy+R*0.5]];
-  const mid = [[cx,cy-R*0.55],[cx+R*0.866*0.55,cy+R*0.5*0.55],[cx-R*0.866*0.55,cy+R*0.5*0.55]];
+  const outer = ring(1), r75 = ring(0.75), r50 = ring(0.5), r25 = ring(0.25);
   const str = arr => arr.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
   return `
     <svg class="radar-svg" viewBox="0 0 118 118">
-      <polygon points="${str(outer)}" fill="#fffdf9" stroke="#d8cfc1" stroke-width="1"/>
-      <polygon points="${str(mid)}" fill="none" stroke="#e5ddd0" stroke-width="1" stroke-dasharray="2 2"/>
-      ${outer.map(p=>`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="#e5ddd0" stroke-width="1"/>`).join("")}
-      <polygon points="${str(pts)}" fill="rgba(209,80,10,0.2)" stroke="#d1500a" stroke-width="2"/>
-      ${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#d1500a"/>`).join("")}
-      <text x="${cx}" y="11" text-anchor="middle" font-size="9.5" fill="#5c5349" font-weight="700">技术 ${tech}</text>
-      <text x="108" y="102" text-anchor="end" font-size="9.5" fill="#5c5349" font-weight="700">算力 ${comp}</text>
-      <text x="10" y="102" text-anchor="start" font-size="9.5" fill="#5c5349" font-weight="700">触达 ${reach}</text>
+      <polygon points="${str(outer)}" fill="#fffdf9" stroke="#cfc6b8" stroke-width="0.9"/>
+      <polygon points="${str(r75)}" fill="none" stroke="#e4ddd0" stroke-width="0.65"/>
+      <polygon points="${str(r50)}" fill="none" stroke="#ded6c8" stroke-width="0.7" stroke-dasharray="2 2"/>
+      <polygon points="${str(r25)}" fill="none" stroke="#e9e3d8" stroke-width="0.65"/>
+      ${outer.map(p=>`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" stroke="#ddd5c7" stroke-width="0.75"/><circle cx="${p[0]}" cy="${p[1]}" r="1.4" fill="#b5ab9c"/>`).join("")}
+      <polygon points="${str(pts)}" fill="rgba(217,74,39,0.12)" stroke="#d94a27" stroke-width="1.6"/>
+      ${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="#d94a27" stroke="#fffdf9" stroke-width="1.3"/>`).join("")}
+      <circle cx="${cx}" cy="${cy}" r="1.5" fill="#1c1c1a"/>
+      <text x="${cx}" y="11" text-anchor="middle" font-size="9.2" fill="#1c1c1a" font-weight="700">技术 ${tech}</text>
+      <text x="111" y="103" text-anchor="end" font-size="9.2" fill="#1c1c1a" font-weight="700">算力 ${comp}</text>
+      <text x="7" y="103" text-anchor="start" font-size="9.2" fill="#1c1c1a" font-weight="700">触达 ${reach}</text>
     </svg>
   `;
 }
@@ -547,23 +579,33 @@ let activeNode = "c1";
 function renderGraph(){
   const svg = document.getElementById("relGraph");
   const isConn = (a,b) => a===activeNode || b===activeNode;
+  const linkedSet = new Set([activeNode]);
+  EDGES.forEach(([u,v])=>{ if(u===activeNode) linkedSet.add(v); if(v===activeNode) linkedSet.add(u); });
   const nodeMap = Object.fromEntries(NODES.map(n=>[n.id,n]));
   svg.innerHTML =
-    `<circle cx="320" cy="165" r="88" fill="none" stroke="#e8dfd0" stroke-dasharray="4 4"/>` +
-    `<circle cx="320" cy="165" r="154" fill="none" stroke="#eee6d9" stroke-dasharray="4 4"/>` +
-    EDGES.map(([u,v,lbl])=>{
+    `<circle cx="320" cy="165" r="92" fill="none" stroke="#e4dacb" stroke-width="0.85" stroke-dasharray="3 3"/>` +
+    `<circle cx="320" cy="165" r="154" fill="none" stroke="#ece4d6" stroke-width="0.8" stroke-dasharray="3 4"/>` +
+    `<text x="320" y="69" text-anchor="middle" font-size="8.5" fill="#a69b8c" letter-spacing="1">1° 直连圈</text>` +
+    `<text x="320" y="20" text-anchor="middle" font-size="8.5" fill="#b4a99a" letter-spacing="1">2° 暖引荐圈</text>` +
+    EDGES.map(([u,v,lbl], idx)=>{
       const nu=nodeMap[u], nv=nodeMap[v], hl=isConn(u,v);
       const mx=(nu.x+nv.x)/2, my=(nu.y+nv.y)/2;
-      return `<line class="g-edge ${hl?'hl':''}" x1="${nu.x}" y1="${nu.y}" x2="${nv.x}" y2="${nv.y}"/>` +
-             `<text x="${mx}" y="${my-4}" text-anchor="middle" font-size="10" fill="${hl?'#d1500a':'#9a8f80'}" font-weight="700">${lbl}</text>`;
+      const dx=nv.x-nu.x, dy=nv.y-nu.y;
+      const bend = (idx % 2 === 0 ? 1 : -1) * 0.12;
+      const cx = mx - dy*bend, cy = my + dx*bend;
+      const lx = (mx + cx)/2, ly = (my + cy)/2;
+      return `<path class="g-edge ${hl?'hl':''}" d="M ${nu.x} ${nu.y} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${nv.x} ${nv.y}" style="opacity:${hl?1:0.28}"/>` +
+             `<text x="${lx.toFixed(1)}" y="${(ly-4).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="${hl?'#d94a27':'#a39889'}" font-weight="${hl?'700':'500'}" style="opacity:${hl?1:0.35}">${lbl}</text>`;
     }).join("") +
     NODES.map(n=>{
       const sel = n.id===activeNode;
+      const inFocus = linkedSet.has(n.id);
       return `
-        <g class="g-node" data-nid="${n.id}">
-          <circle cx="${n.x}" cy="${n.y}" r="${sel?n.r+3:n.r}" fill="${n.col}" stroke="${sel?'#d1500a':'#fffdf9'}" stroke-width="${sel?3:2}"/>
-          <text x="${n.x}" y="${n.y+3}" text-anchor="middle" font-size="10.5" fill="#fff" font-weight="700">${n.lbl}</text>
-          <text x="${n.x}" y="${n.y+n.r+14}" text-anchor="middle" font-size="10" fill="#5c5349" font-weight="600">${n.sub}</text>
+        <g class="g-node" data-nid="${n.id}" style="opacity:${inFocus?1:0.28}">
+          ${sel ? `<circle cx="${n.x}" cy="${n.y}" r="${n.r+8}" fill="none" stroke="rgba(217,74,39,0.35)" stroke-width="1"/>` : ''}
+          <circle cx="${n.x}" cy="${n.y}" r="${sel?n.r+2.5:n.r}" fill="${n.col}" stroke="${sel?'#d94a27':'#fffdf9'}" stroke-width="${sel?2.5:1.8}"/>
+          <text x="${n.x}" y="${n.y+3.5}" text-anchor="middle" font-size="10.2" fill="#fff" font-weight="700">${n.lbl}</text>
+          <text x="${n.x}" y="${n.y+n.r+14}" text-anchor="middle" font-size="9.5" fill="#5c5349" font-weight="600">${n.sub}</text>
         </g>
       `;
     }).join("");
@@ -596,25 +638,27 @@ function renderAnalytics(){
     {name:"训练数据与环境", s:19, a:25, b:29, c:27, total:"890"},
     {name:"多模态与出海", s:14, a:29, b:33, c:24, total:"2,140"}
   ];
+  function buildRungs(t){
+    const nS = Math.round(t.s/5), nA = Math.round(t.a/5), nB = Math.round(t.b/5);
+    const nC = Math.max(0, 20 - nS - nA - nB);
+    return [
+      ...Array(nS).fill("seg-s"),
+      ...Array(nA).fill("seg-a"),
+      ...Array(nB).fill("seg-b"),
+      ...Array(nC).fill("seg-c")
+    ].slice(0,20).map(c=>`<span class="rung-cell ${c}"></span>`).join("");
+  }
   document.getElementById("trackBars").innerHTML =
-    `<div style="display:flex;gap:12px;font-size:11.5px;color:#7a736c;margin-bottom:12px">
-      <span><b style="color:#d1500a">■</b> S 级优先</span>
-      <span><b style="color:#159c8a">■</b> A 级重点</span>
-      <span><b style="color:#3d6b8e">■</b> B 级观察</span>
-      <span><b style="color:#c9c1b6">■</b> C 级降权</span>
-    </div>` +
+    `<div class="track-sub">每格 = 5% 占比（共 20 格）· <b class="u-s">橙格</b> S 级优先 · <b class="u-a">炭黑</b> A 级重点 · <b class="u-b">中灰</b> B 级观察 · 浅灰 C 级降权</div>` +
+    `<div class="track-list">` +
     tracks.map(t=>`
-      <div class="track-row">
+      <div class="track-row" title="S:${t.s}% · A:${t.a}% · B:${t.b}% · C:${t.c}%">
         <strong>${t.name}</strong>
-        <div class="stacked-bar" title="S:${t.s}% A:${t.a}% B:${t.b}% C:${t.c}%">
-          <div class="seg-s" style="width:${t.s}%"></div>
-          <div class="seg-a" style="width:${t.a}%"></div>
-          <div class="seg-b" style="width:${t.b}%"></div>
-          <div class="seg-c" style="width:${t.c}%"></div>
-        </div>
-        <span style="text-align:right;color:#7a736c">${t.total}</span>
+        <div class="rung-bar">${buildRungs(t)}</div>
+        <span style="text-align:right;color:#5c5349;font-weight:700">${t.total}</span>
       </div>
-    `).join("");
+    `).join("") +
+    `</div><div class="track-meta"><span>LUPI RUNG DISTRIBUTION · 8,906 ENTITIES</span><span>S+A 优先聚焦</span></div>`;
 
   const sols = [
     {t:"多机分布式训推集群 + 高速存储加速", s:"适配：具身操作基座、前沿模型与 RSI 实验室", pct:"96%"},

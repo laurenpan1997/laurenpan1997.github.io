@@ -26,13 +26,20 @@ body{
 .topbar small{font-size:12px;color:#ada49b}
 .wrap{max-width:1080px;margin:0 auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px}
 
-/* 95-Case Category Visual Distribution Bar */
+/* 95-Case Lupi Countable Barcode Strip (1 tick = 1 real editing case) */
 .dist-card{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:13px 16px}
-.dist-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-size:12.5px}
-.dist-bar{display:flex;height:11px;border-radius:999px;overflow:hidden;background:#eee9e2}
-.dist-leg{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11.5px;color:var(--muted)}
-.dist-leg span{display:inline-flex;align-items:center;gap:5px}
-.dist-leg i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dist-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;font-size:12.5px}
+.dist-sub{font-size:11px;color:var(--muted);margin-bottom:9px}
+.dist-sub b{color:#d94a27}
+.barcode-strip{display:grid;grid-template-columns:repeat(95,1fr);gap:1.5px;height:22px;align-items:end;padding:2px 0}
+.bc-tick{display:block;height:16px;border-radius:1px;cursor:pointer;transition:opacity .15s,height .15s}
+.bc-tick.is-hero{height:21px}
+.barcode-strip.has-focus .bc-tick{opacity:.18}
+.barcode-strip.has-focus .bc-tick.is-hl{opacity:1;height:21px}
+.dist-leg{display:flex;gap:12px;flex-wrap:wrap;margin-top:9px;font-size:11.5px;color:var(--muted)}
+.dist-leg span{display:inline-flex;align-items:center;gap:5px;cursor:pointer;padding:2px 4px;border-radius:4px;transition:color .14s,background .14s}
+.dist-leg span:hover,.dist-leg span.is-hl{color:var(--ink);background:#f3f0ea;font-weight:700}
+.dist-leg i{width:7px;height:7px;border-radius:50%;display:inline-block}
 
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
 .tab{
@@ -83,25 +90,12 @@ textarea{
 <div class="wrap">
   <div class="dist-card">
     <div class="dist-head">
-      <strong>95 组负例类型分布（点击下方具体场景对照改写）</strong>
-      <span style="color:var(--muted)">核心原则：先补齐事实与对象，再修搭配和节奏</span>
+      <strong>95 组负例类型条码分布（1 根竖线 = 1 组真实改稿案例）</strong>
+      <span id="distReadout" style="color:var(--muted)">核心原则：先补齐事实与对象，再修搭配和节奏</span>
     </div>
-    <div class="dist-bar">
-      <span style="width:18%;background:#b42336" title="工程化黑话 18%"></span>
-      <span style="width:16%;background:#d97706" title="虚设对立与强推导 16%"></span>
-      <span style="width:15%;background:#bc4d16" title="伪口语与搭配异常 15%"></span>
-      <span style="width:14%;background:#3d6b8e" title="助手说教与免责 14%"></span>
-      <span style="width:19%;background:#5d4a7a" title="商业模板与机械金句 19%"></span>
-      <span style="width:18%;background:#166158" title="人物对白与边界例外 18%"></span>
-    </div>
-    <div class="dist-leg">
-      <span><i style="background:#b42336"></i>工程黑话 18%</span>
-      <span><i style="background:#d97706"></i>虚设对立/推导 16%</span>
-      <span><i style="background:#bc4d16"></i>伪口语/搭配错位 15%</span>
-      <span><i style="background:#3d6b8e"></i>助手说教/免责 14%</span>
-      <span><i style="background:#5d4a7a"></i>商业模板/金句 19%</span>
-      <span><i style="background:#166158"></i>对白与保留例外 18%</span>
-    </div>
+    <div class="dist-sub">共 95 根独立刻度 · <b>橙色</b> = 高发首位（商业模板与机械金句 18 例）· 悬停任意分类聚焦对应案例区间</div>
+    <div class="barcode-strip" id="barcodeStrip"></div>
+    <div class="dist-leg" id="distLeg"></div>
   </div>
 
   <div class="tabs" id="caseTabs"></div>
@@ -175,8 +169,53 @@ function runScan(){
     : `<strong style="color:var(--good)">未命中常见套话或伪口语信号，表达比较干净。</strong>`;
 }
 
+const DIST_CATS = [
+  { k:"tpl", name:"商业模板与机械金句", n:18, pct:"19%", col:"#d94a27", hero:true },
+  { k:"jargon", name:"工程黑话", n:17, pct:"18%", col:"#1c1c1a" },
+  { k:"dialogue", name:"对白与保留例外", n:17, pct:"18%", col:"#4e4d48" },
+  { k:"contrast", name:"虚设对立/强推导", n:15, pct:"16%", col:"#7a7972" },
+  { k:"slang", name:"伪口语/搭配错位", n:14, pct:"15%", col:"#a8a69e" },
+  { k:"preach", name:"助手说教/免责", n:14, pct:"14%", col:"#d1cfc7" }
+];
+function renderBarcode(){
+  const strip = document.getElementById("barcodeStrip");
+  const leg = document.getElementById("distLeg");
+  const readout = document.getElementById("distReadout");
+  let ticks = "";
+  DIST_CATS.forEach(c=>{
+    for(let i=0;i<c.n;i++){
+      ticks += `<i class="bc-tick ${c.hero?'is-hero':''}" data-k="${c.k}" style="background:${c.col}" title="${c.name} · 第 ${i+1}/${c.n} 例"></i>`;
+    }
+  });
+  strip.innerHTML = ticks;
+  leg.innerHTML = DIST_CATS.map(c=>`<span data-k="${c.k}"><i style="background:${c.col}"></i>${c.name} ${c.n}例 (${c.pct})</span>`).join("");
+  function focusCat(k){
+    if(!k){
+      strip.classList.remove("has-focus");
+      strip.querySelectorAll(".bc-tick").forEach(el=>el.classList.remove("is-hl"));
+      leg.querySelectorAll("span").forEach(el=>el.classList.remove("is-hl"));
+      readout.textContent = "核心原则：先补齐事实与对象，再修搭配和节奏";
+      return;
+    }
+    const cur = DIST_CATS.find(c=>c.k===k);
+    strip.classList.add("has-focus");
+    strip.querySelectorAll(".bc-tick").forEach(el=>el.classList.toggle("is-hl", el.dataset.k===k));
+    leg.querySelectorAll("span").forEach(el=>el.classList.toggle("is-hl", el.dataset.k===k));
+    if(cur) readout.innerHTML = `<strong style="color:${cur.hero?'#d94a27':'#1c1c1a'}">${cur.name}</strong>：共 ${cur.n} 组真实改稿案例（占全库 ${cur.pct}）`;
+  }
+  strip.querySelectorAll(".bc-tick").forEach(el=>{
+    el.addEventListener("mouseenter",()=>focusCat(el.dataset.k));
+  });
+  strip.addEventListener("mouseleave",()=>focusCat(null));
+  leg.querySelectorAll("span").forEach(el=>{
+    el.addEventListener("mouseenter",()=>focusCat(el.dataset.k));
+    el.addEventListener("mouseleave",()=>focusCat(null));
+  });
+}
+
 document.getElementById("inputTxt").addEventListener("input", runScan);
 document.getElementById("scanBtn").addEventListener("click", runScan);
+renderBarcode();
 renderCase();
 runScan();
 </script>
